@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18171f" />
+      <stop offset="100%" stop-color="#0a090e" />
+    </linearGradient>
+    <filter id="redGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#f05246" flood-opacity="0.85" />
+    </filter>
+  </defs>
+
+  <!-- Premium Squircle Icon Base -->
+  <rect width="512" height="512" rx="128" fill="url(#favBg)" stroke="#2b2a34" stroke-width="8" />
+
+  <!-- Geometric High-Contrast AG Monogram (Centered & Crisp) -->
+  <g transform="translate(112, 146) scale(1.18)">
+    <!-- Letter A -->
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M 28 0 L 76 0 L 114 200 L 74 200 L 64 150 L 22 150 L 12 200 L 0 200 Z M 28 112 L 58 112 L 43 35 Z"
+      fill="#F1F1EF"
+    />
+
+    <!-- Letter G -->
+    <path
+      d="M 124 0 L 178 0 L 210 32 L 210 70 L 168 70 L 168 42 L 152 42 L 152 160 L 175 160 L 175 110 L 142 110 L 142 78 L 210 78 L 210 170 L 178 202 L 124 202 Z"
+      fill="#F1F1EF"
+    />
+
+    <!-- Signature Red Accent Dot -->
+    <circle cx="218" cy="16" r="14" fill="#f05246" filter="url(#redGlow)" />
+  </g>
+</svg>

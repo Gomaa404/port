@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="badgeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15151b" />
+      <stop offset="100%" stop-color="#09090c" />
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#f05246" flood-opacity="0.55" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Background with subtle luxury border -->
+  <rect width="512" height="512" rx="124" fill="url(#badgeBg)" stroke="#2b2b35" stroke-width="8" />
+
+  <!-- The AG Symbol - Optically & Geometrically Centered (scale 4.6, tx 44, ty 118) -->
+  <g transform="translate(44, 118) scale(4.6)">
+    <!-- ==================== LETTER A ==================== -->
+    <!-- Floating Pixel Dot above A -->
+    <rect x="20" y="2" width="4" height="4" fill="#f05246" filter="url(#neonGlow)" />
+
+    <!-- A Head Peak -->
+    <rect x="16" y="10" width="12" height="4" fill="#F1F1EF" />
+    <rect x="12" y="14" width="4" height="4" fill="#F1F1EF" />
+    <rect x="28" y="14" width="4" height="4" fill="#F1F1EF" />
+
+    <rect x="12" y="18" width="4" height="12" fill="#F1F1EF" />
+    <rect x="28" y="18" width="4" height="12" fill="#F1F1EF" />
+
+    <!-- A Crossbar -->
+    <rect x="12" y="30" width="20" height="4" fill="#f05246" filter="url(#neonGlow)" />
+
+    <!-- A Legs -->
+    <rect x="8" y="34" width="4" height="24" fill="#F1F1EF" />
+    <rect x="32" y="34" width="4" height="24" fill="#F1F1EF" />
+
+    <!-- ==================== LETTER G ==================== -->
+    <rect x="56" y="10" width="24" height="4" fill="#F1F1EF" />
+    <rect x="52" y="14" width="4" height="4" fill="#F1F1EF" />
+    <rect x="80" y="14" width="4" height="4" fill="#F1F1EF" />
+
+    <rect x="48" y="18" width="4" height="34" fill="#F1F1EF" />
+
+    <rect x="52" y="52" width="4" height="4" fill="#F1F1EF" />
+    <rect x="80" y="52" width="4" height="4" fill="#F1F1EF" />
+    <rect x="56" y="54" width="24" height="4" fill="#F1F1EF" />
+
+    <rect x="80" y="34" width="4" height="18" fill="#F1F1EF" />
+
+    <!-- G Crossbar -->
+    <rect x="68" y="34" width="16" height="4" fill="#f05246" filter="url(#neonGlow)" />
+  </g>
+</svg>

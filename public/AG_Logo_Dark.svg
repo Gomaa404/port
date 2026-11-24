@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="100%" height="100%">
+  <!-- AG Tech Symbol: 100% Pixel Art (Dark / Light-Mode Version) -->
+  <defs>
+    <style>
+      .px-base { fill: #161619; }
+      .px-accent { fill: #FF553E; }
+    </style>
+  </defs>
+
+  <g transform="translate(6, 6)">
+    <!-- ==================== LETTER A (PIXELATED) ==================== -->
+    <!-- Floating Pixel Dot above A -->
+    <rect x="20" y="2" width="4" height="4" class="px-accent" />
+
+    <!-- A Head Peak -->
+    <rect x="16" y="10" width="12" height="4" class="px-base" />
+    
+    <!-- A Shoulders -->
+    <rect x="12" y="14" width="4" height="4" class="px-base" />
+    <rect x="28" y="14" width="4" height="4" class="px-base" />
+
+    <!-- A Upper Body -->
+    <rect x="12" y="18" width="4" height="12" class="px-base" />
+    <rect x="28" y="18" width="4" height="12" class="px-base" />
+
+    <!-- A Crossbar -->
+    <rect x="12" y="30" width="20" height="4" class="px-accent" />
+
+    <!-- A Legs -->
+    <rect x="8" y="34" width="4" height="24" class="px-base" />
+    <rect x="32" y="34" width="4" height="24" class="px-base" />
+
+    <!-- ==================== LETTER G (PIXELATED) ==================== -->
+    <rect x="56" y="10" width="24" height="4" class="px-base" />
+    <rect x="52" y="14" width="4" height="4" class="px-base" />
+    <rect x="80" y="14" width="4" height="4" class="px-base" />
+
+    <rect x="48" y="18" width="4" height="34" class="px-base" />
+
+    <rect x="52" y="52" width="4" height="4" class="px-base" />
+    <rect x="80" y="52" width="4" height="4" class="px-base" />
+    <rect x="56" y="54" width="24" height="4" class="px-base" />
+
+    <rect x="80" y="34" width="4" height="18" class="px-base" />
+
+    <rect x="68" y="34" width="16" height="4" class="px-accent" />
+  </g>
+</svg>
