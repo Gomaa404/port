@@ -255,31 +255,29 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
     const track = trackRef.current;
     if (!container || !track) return;
 
+    const calculateDistance = () => {
+      const trackWidth = track.scrollWidth;
+      const viewportWidth = window.innerWidth;
+      const sideAllowance = viewportWidth < 640 ? 48 : viewportWidth < 1024 ? 100 : 140;
+      return Math.max(0, trackWidth - viewportWidth + sideAllowance);
+    };
+
     const ctx = gsap.context(() => {
-      const calculateDistance = () => {
-        const trackWidth = track.scrollWidth;
-        const viewportWidth = window.innerWidth;
-        return Math.max(0, trackWidth - viewportWidth + (window.innerWidth < 640 ? 60 : 140));
-      };
-
-      const distance = calculateDistance();
-      if (distance <= 0) return;
-
-      const targetTranslation = isAr ? distance : -distance;
-
       const st = ScrollTrigger.create({
         trigger: container,
         start: 'top top',
-        end: () => `+=${Math.max(distance * 1.3, 2000)}`,
+        end: () => `+=${Math.max(calculateDistance() * 1.3, 1800)}`,
         pin: true,
         scrub: 0.8,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
-
           const idx = Math.min(PROJECTS_DATA.length - 1, Math.floor(p * PROJECTS_DATA.length));
           setActiveProjectIdx(idx);
+
+          const dist = calculateDistance();
+          const targetTranslation = isAr ? dist : -dist;
 
           gsap.set(track, {
             x: targetTranslation * p,
@@ -295,12 +293,22 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       };
     }, container);
 
+    let resizeTimer: number | null = null;
     const handleResize = () => {
-      ScrollTrigger.refresh();
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 120);
     };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    if (resizeObserver) resizeObserver.observe(track);
     window.addEventListener('resize', handleResize);
 
     return () => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      if (resizeObserver) resizeObserver.disconnect();
       ctx.revert();
       window.removeEventListener('resize', handleResize);
     };
@@ -312,7 +320,7 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       <section
         ref={containerRef}
         dir={isAr ? 'rtl' : 'ltr'}
-        className={`relative w-full h-[100dvh] sm:h-screen overflow-hidden flex flex-col justify-between pt-20 pb-6 sm:py-10 select-none transition-colors duration-200 ${
+        className={`relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between gap-2 sm:gap-3 lg:gap-4 pt-16 pb-5 sm:pt-8 sm:pb-7 lg:pt-9 lg:pb-8 select-none transition-colors duration-200 ${
           isDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#161619]'
         }`}
         data-node-id="gsap-horizontal-projects"
@@ -331,7 +339,7 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
           <h2
             className={`${
               isAr ? 'font-cairo font-black' : 'font-sans font-black'
-            } text-[24px] sm:text-[36px] lg:text-[42px] leading-[1.14] tracking-tight ${
+            } text-[22px] sm:text-[32px] lg:text-[38px] leading-[1.14] tracking-tight ${
               isDark ? 'text-[#f1f1ef]' : 'text-[#161619]'
             }`}
           >
@@ -391,10 +399,10 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       {/* ------------------------------------------------------------------ */}
       {/* 2. GSAP HORIZONTAL MOVING TRACK                                    */}
       {/* ------------------------------------------------------------------ */}
-      <div className="relative w-full my-auto overflow-hidden py-3 sm:py-6">
+      <div className="relative w-full flex-1 min-h-0 flex items-center overflow-hidden py-1 sm:py-2">
         <div
           ref={trackRef}
-          className="flex items-center gap-4 sm:gap-8 px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 will-change-transform"
+          className="flex items-center gap-4 sm:gap-7 lg:gap-8 px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 h-full max-h-full will-change-transform"
           style={{ width: 'max-content' }}
         >
           {PROJECTS_DATA.map((proj, idx) => {
@@ -403,13 +411,13 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
               <SpotlightCard
                 key={proj.id}
                 spotlightColor={isDark ? 'rgba(240, 82, 70, 0.12)' : 'transparent'}
-                className={`relative group cursor-pointer shrink-0 w-[86vw] sm:w-[580px] lg:w-[680px] h-auto min-h-[370px] sm:min-h-[495px] lg:min-h-[525px] rounded-none border p-4 sm:p-7 lg:p-8 flex flex-col justify-between transition-colors duration-200 overflow-hidden ${
+                className={`relative group cursor-pointer shrink-0 w-[86vw] sm:w-[540px] lg:w-[620px] xl:w-[660px] h-[min(450px,calc(100dvh-225px))] sm:h-[min(485px,calc(100dvh-230px))] lg:h-[min(510px,calc(100dvh-240px))] min-h-[270px] max-h-full rounded-none border p-4 sm:p-6 lg:p-7 flex flex-col justify-between transition-colors duration-200 overflow-hidden ${
                   isDark
                     ? isCurrent
-                      ? 'bg-[#141416] border-white/20 scale-[1.01]'
+                      ? 'bg-[#141416] border-white/25'
                       : 'bg-[#0f0f11] border-white/[0.08] hover:bg-[#141416] hover:border-white/20'
                     : isCurrent
-                    ? 'bg-[#fffdf8] border-[#161619]/20 scale-[1.01]'
+                    ? 'bg-[#fffdf8] border-[#161619]/25'
                     : 'bg-[#f6efe0] border-[#161619]/[0.08] hover:bg-[#fffdf8] hover:border-[#161619]/20'
                 }`}
               >
@@ -445,10 +453,10 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
                   </span>
                 </div>
 
-                {/* Center Showcase: Screenshot in clean sharp frame */}
-                <div className="my-auto py-2">
+                {/* Center Showcase: Flex-fluid screenshot frame preventing vertical card overflow */}
+                <div className="flex-1 min-h-0 w-full py-2.5 flex items-center">
                   <div
-                    className={`relative w-full aspect-[16/8] rounded-none overflow-hidden ${
+                    className={`relative w-full h-full min-h-[135px] rounded-none overflow-hidden ${
                       isDark ? 'bg-black/60' : 'bg-[#FAF4E6]'
                     } group/img`}
                   >
@@ -460,7 +468,7 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
                       className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex items-end p-4">
-                      <h3 className="font-sans font-bold text-white text-[22px] sm:text-[26px] tracking-tight leading-tight">
+                      <h3 className="font-sans font-bold text-white text-[20px] sm:text-[24px] tracking-tight leading-tight">
                         {proj.title}
                       </h3>
                     </div>
@@ -528,7 +536,7 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       {/* 3. SECTION BOTTOM DOT PAGINATION INDICATOR                         */}
       {/* ------------------------------------------------------------------ */}
       <div
-        className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 shrink-0 flex items-center justify-center"
+        className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 shrink-0 relative z-20 pt-2 flex items-center justify-center"
         aria-label={isAr ? 'مؤشر المشاريع' : 'Projects pagination'}
       >
         <div
