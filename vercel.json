@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm install --include=dev",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/((?!assets/|projects/|fonts/|cursors/|favicon\\.|apple-touch-icon|AG_|ag-|Abdallah|pixel-|full-pixel-|lofi-).*)",
