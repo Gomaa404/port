@@ -5,6 +5,7 @@ import { SiteFooter } from '../SiteFooter';
 import { SubpageHeroHeader } from '../components/SectionHeading';
 import { HomeContactSection } from '../HomeContactSection';
 import { SERVICE_PRICING_PLANS, ServicePricingPlan } from '../portfolioData';
+import { STORAGE_KEYS, readStorage, writeStorage } from '../utils/preferences';
 
 interface ContactPageProps {
   theme?: 'light' | 'dark';
@@ -48,14 +49,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     ?.planId;
   const queryPlanId = searchParams.get('plan');
 
-  const [selectedPlanId, setSelectedPlanId] = useState<ServicePricingPlan['id']>(() =>
-    resolveInitialPlan(statePlanId, queryPlanId)
-  );
+  const [selectedPlanId, setSelectedPlanId] = useState<ServicePricingPlan['id']>(() => {
+    if (statePlanId || queryPlanId) {
+      return resolveInitialPlan(statePlanId, queryPlanId);
+    }
+    const stored = readStorage(STORAGE_KEYS.plan);
+    return resolveInitialPlan(stored, null);
+  });
+
+  const handlePlanChange = (planId: ServicePricingPlan['id']) => {
+    setSelectedPlanId(planId);
+    writeStorage(STORAGE_KEYS.plan, planId);
+  };
 
   useEffect(() => {
     const resolved = resolveInitialPlan(statePlanId, queryPlanId);
     if (statePlanId || queryPlanId) {
       setSelectedPlanId(resolved);
+      writeStorage(STORAGE_KEYS.plan, resolved);
     }
   }, [statePlanId, queryPlanId]);
 
@@ -92,7 +103,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           theme={theme}
           language={language}
           selectedPlanId={selectedPlanId}
-          onSelectPlan={setSelectedPlanId}
+          onSelectPlan={handlePlanChange}
           standalonePage
         />
       </main>

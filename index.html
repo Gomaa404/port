@@ -15,8 +15,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DotGothic16&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('portfolio_theme');
+          var l = localStorage.getItem('portfolio_language');
+          var root = document.documentElement;
+          root.dir = l === 'en' ? 'ltr' : 'rtl';
+          root.lang = l === 'en' ? 'en' : 'ar';
+          root.style.backgroundColor = t === 'dark' ? '#000000' : '#FAF4E6';
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#FAF4E6]">
+  <body style="background-color: inherit;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

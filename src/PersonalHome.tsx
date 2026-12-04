@@ -21,10 +21,23 @@ import {
   DashboardIllustration,
   BilingualRtlLtrIllustration,
 } from './components/SystemIllustrations';
-import { ServicePricingPlan, STATS } from './portfolioData';
+import { SERVICE_PRICING_PLANS, ServicePricingPlan, STATS } from './portfolioData';
 import { ShowcaseBridgeSection } from './ShowcaseBridgeSection';
 import { HomeContactSection } from './HomeContactSection';
 import { SiteFooter } from './SiteFooter';
+import { STORAGE_KEYS, readStorage, writeStorage } from './utils/preferences';
+
+const VALID_PLAN_IDS = new Set<ServicePricingPlan['id']>(
+  SERVICE_PRICING_PLANS.map((p) => p.id)
+);
+
+function getInitialPlanId(): ServicePricingPlan['id'] {
+  const stored = readStorage(STORAGE_KEYS.plan);
+  if (stored && VALID_PLAN_IDS.has(stored as ServicePricingPlan['id'])) {
+    return stored as ServicePricingPlan['id'];
+  }
+  return 'landing';
+}
 
 interface PersonalHomeProps {
   onNavigate: (sectionId: string) => void;
@@ -54,11 +67,16 @@ export const PersonalHome: React.FC<PersonalHomeProps> = ({
 }) => {
   const isDark = theme === 'dark';
   const isAr = language === 'ar';
-  const [selectedPlanId, setSelectedPlanId] = useState<ServicePricingPlan['id']>('landing');
+  const [selectedPlanId, setSelectedPlanId] = useState<ServicePricingPlan['id']>(getInitialPlanId);
+
+  const handlePlanChange = (planId: ServicePricingPlan['id']) => {
+    setSelectedPlanId(planId);
+    writeStorage(STORAGE_KEYS.plan, planId);
+  };
 
   const scrollToContactSection = (planId?: ServicePricingPlan['id']) => {
     if (planId) {
-      setSelectedPlanId(planId);
+      handlePlanChange(planId);
     }
     onNavigate('contact');
   };
@@ -594,7 +612,7 @@ export const PersonalHome: React.FC<PersonalHomeProps> = ({
           theme={theme}
           language={language}
           selectedPlanId={selectedPlanId}
-          onSelectPlan={setSelectedPlanId}
+          onSelectPlan={handlePlanChange}
         />
 
         <LightSectionDivider visible={!isDark} />

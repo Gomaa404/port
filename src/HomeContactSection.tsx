@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useForm } from 'react-hook-form';
 import {
   Mail,
   MapPin,
@@ -30,6 +31,12 @@ import {
   SOCIAL_LINKS,
 } from './portfolioData';
 import { sendContactEmail } from './utils/sendContactEmail';
+import {
+  STORAGE_KEYS,
+  readStorage,
+  writeStorage,
+  removeStorage,
+} from './utils/preferences';
 
 const PRIMARY_CURRENCIES: CurrencyCode[] = ['SAR', 'EGP', 'USD'];
 const MIN_BRIEF_WORDS = 5;
@@ -421,14 +428,58 @@ function normalizeDigits(value: string): string {
     .replace(/\D/g, '');
 }
 
-function isValidPartialPhonePrefix(
-  digits: string,
-  rule: PhoneCountryRule
-): boolean {
-  if (!digits) return true;
-  return rule.prefixes.some(
-    (prefix) => prefix.startsWith(digits) || digits.startsWith(prefix)
-  );
+interface ContactFormValues {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  timeline: string;
+  message: string;
+  honey: string;
+}
+
+const EMPTY_CONTACT_FORM: ContactFormValues = {
+  name: '',
+  email: '',
+  phone: '',
+  company: '',
+  timeline: '',
+  message: '',
+  honey: '',
+};
+
+const TIMELINE_OPTIONS = [
+  {
+    valueAr: 'عاجل (خلال أسبوع)',
+    valueEn: 'Urgent (within 1 week)',
+  },
+  {
+    valueAr: 'قياسي حسب الباقة',
+    valueEn: 'Standard per package',
+  },
+  {
+    valueAr: 'مرن (بدون استعجال)',
+    valueEn: 'Flexible timeline',
+  },
+] as const;
+
+function readSavedContactDraft(): ContactFormValues {
+  const raw = readStorage(STORAGE_KEYS.contactDraft);
+  if (!raw) return EMPTY_CONTACT_FORM;
+  try {
+    const parsed = JSON.parse(raw) as Partial<ContactFormValues>;
+    return {
+      name: typeof parsed.name === 'string' ? parsed.name : '',
+      email: typeof parsed.email === 'string' ? parsed.email : '',
+      phone: typeof parsed.phone === 'string' ? parsed.phone : '',
+      company: typeof parsed.company === 'string' ? parsed.company : '',
+      timeline: typeof parsed.timeline === 'string' ? parsed.timeline : '',
+      message: typeof parsed.message === 'string' ? parsed.message : '',
+      honey: '',
+    };
+  } catch {
+    return EMPTY_CONTACT_FORM;
+  }
 }
 
 function countWords(text: string): number {
@@ -562,33 +613,90 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
   const isDark = theme === 'dark';
   const isAr = language === 'ar';
 
-  const [internalPlanId, setInternalPlanId] =
-    useState<ServicePricingPlan['id']>('landing');
+  const [internalPlanId, setInternalPlanId] = useState<ServicePricingPlan['id']>(
+    () => {
+      const saved = readStorage(STORAGE_KEYS.plan);
+      if (saved && SERVICE_PRICING_PLANS.some((p) => p.id === saved)) {
+        return saved as ServicePricingPlan['id'];
+      }
+      return 'landing';
+    }
+  );
   const currentPlanId = selectedPlanId ?? internalPlanId;
   const handleSelectPlan = (id: ServicePricingPlan['id']) => {
     setInternalPlanId(id);
+    writeStorage(STORAGE_KEYS.plan, id);
     onSelectPlan?.(id);
   };
 
-  const [currency, setCurrency] = useState<CurrencyCode>('SAR');
+  const [currency, setCurrency] = useState<CurrencyCode>(() => {
+    const saved = readStorage(STORAGE_KEYS.currency);
+    if (saved && CURRENCY_OPTIONS.some((c) => c.code === saved)) {
+      return saved as CurrencyCode;
+    }
+    return 'SAR';
+  });
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.currency, currency);
+  }, [currency]);
+
   const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
   const [currencySearch, setCurrencySearch] = useState('');
-  const [countryIso, setCountryIso] = useState<string>('EG');
+
+  const [countryIso, setCountryIso] = useState<string>(() => {
+    const saved = readStorage(STORAGE_KEYS.country);
+    if (saved && PHONE_COUNTRIES.some((c) => c.iso === saved)) {
+      return saved;
+    }
+    return 'EG';
+  });
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.country, countryIso);
+  }, [countryIso]);
+
   const [countryMenuOpen, setCountryMenuOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-    honey: '',
+  const {
+    register,
+    handleSubmit: handleRhfSubmit,
+    watch,
+    setValue,
+    reset,
+    trigger,
+    formState: { errors, touchedFields, submitCount },
+  } = useForm<ContactFormValues>({
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
+    defaultValues: readSavedContactDraft(),
   });
-  const [submitAttempted, setSubmitAttempted] = useState(false);
+
+  useEffect(() => {
+    const subscription = watch((values) => {
+      const draft: Omit<ContactFormValues, 'honey'> = {
+        name: values.name || '',
+        email: values.email || '',
+        phone: values.phone || '',
+        company: values.company || '',
+        timeline: values.timeline || '',
+        message: values.message || '',
+      };
+      writeStorage(STORAGE_KEYS.contactDraft, JSON.stringify(draft));
+    });
+    return () => subscription.unsubscribe();
+  }, [watch]);
+
+  const watchedPhone = watch('phone') || '';
+  const watchedTimeline = watch('timeline') || '';
+  const watchedMessage = watch('message') || '';
+  const briefWordCount = countWords(watchedMessage);
+  const submitAttempted = submitCount > 0;
+
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedState, setSubmittedState] = useState<{
     planName: string;
+    inquiryNumber: string;
     needsActivation?: boolean;
   } | null>(null);
   const [submitError, setSubmitError] = useState<{
@@ -698,15 +806,39 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     SOCIAL_LINKS.find((item) => item.name === 'LinkedIn')?.url ||
     'https://linkedin.com/in/gomaa404';
 
-  const nameError = validateName(formData.name, isAr);
-  const emailError = validateEmailAddress(formData.email, isAr);
-  const phoneCheck = validatePhoneForCountry(
-    formData.phone,
-    selectedCountry,
-    isAr
-  );
-  const phoneError = phoneCheck.error;
-  const briefError = validateBrief(formData.message, isAr);
+  // Re-translate any active React Hook Form error messages when switching language
+  useEffect(() => {
+    const activeErrorFields = Object.keys(errors) as Array<
+      keyof ContactFormValues
+    >;
+    if (activeErrorFields.length > 0) {
+      void trigger(activeErrorFields);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAr, trigger]);
+
+  const showError = (field: keyof ContactFormValues) =>
+    Boolean(errors[field] && (touchedFields[field] || submitAttempted));
+
+  const nameField = register('name', {
+    validate: (val) => validateName(val, isAr) || true,
+  });
+
+  const emailField = register('email', {
+    validate: (val) => validateEmailAddress(val, isAr) || true,
+  });
+
+  const phoneField = register('phone', {
+    validate: (val) =>
+      validatePhoneForCountry(val, selectedCountry, isAr).error || true,
+  });
+
+  const companyField = register('company');
+  const timelineField = register('timeline');
+
+  const messageField = register('message', {
+    validate: (val) => validateBrief(val, isAr) || true,
+  });
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
@@ -732,36 +864,47 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     }
 
     if (candidate.length > maxPhoneDigits) {
-      return;
+      candidate = candidate.slice(0, maxPhoneDigits);
     }
 
-    if (!isValidPartialPhonePrefix(candidate, selectedCountry)) {
-      return;
-    }
-
-    setFormData((prev) => ({ ...prev, phone: candidate }));
+    setValue('phone', candidate, {
+      shouldValidate: Boolean(touchedFields.phone || submitAttempted),
+      shouldDirty: true,
+    });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitAttempted(true);
+  const onValidSubmit = async (data: ContactFormValues) => {
     setSubmitError(null);
-
-    if (nameError || emailError || phoneError || briefError) {
-      return;
-    }
-
     setSubmitting(true);
+
     const chosenTitle = activePlanTitle;
+    const phoneCheck = validatePhoneForCountry(
+      data.phone,
+      selectedCountry,
+      isAr
+    );
 
     const result = await sendContactEmail({
-      name: formData.name.trim(),
-      email: formData.email.trim(),
+      name: data.name.trim(),
+      email: data.email.trim(),
       phone: phoneCheck.normalized,
-      service: `${chosenTitle} (${activePlanPriceText})`,
-      message: formData.message.trim(),
-      source: standalonePage ? 'Contact Page (/contact)' : 'Home Page (لنتحدث معاً)',
-      honey: formData.honey,
+      countryName: isAr ? selectedCountry.nameAr : selectedCountry.nameEn,
+      dialCode: selectedCountry.dialCode,
+      company: data.company.trim() || undefined,
+      planId: activePlan.id,
+      planNumber: activePlan.num,
+      planTitleAr: activePlan.titleAr,
+      planTitleEn: activePlan.titleEn,
+      priceText: activePlanPriceText,
+      currency,
+      duration: isAr ? activePlan.durationAr : activePlan.durationEn,
+      features: isAr ? activePlan.featuresAr : activePlan.featuresEn,
+      timeline: data.timeline || undefined,
+      message: data.message.trim(),
+      source: standalonePage
+        ? 'Contact Page (/contact)'
+        : 'Home Page (لنتحدث معاً)',
+      honey: data.honey,
     });
 
     setSubmitting(false);
@@ -769,11 +912,12 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     if (result.ok) {
       setSubmittedState({
         planName: chosenTitle,
+        inquiryNumber: result.inquiryNumber,
         needsActivation: result.needsActivation,
       });
-      setFormData({ name: '', email: '', phone: '', message: '', honey: '' });
-      setSubmitAttempted(false);
-      setTimeout(() => setSubmittedState(null), 9000);
+      removeStorage(STORAGE_KEYS.contactDraft);
+      reset(EMPTY_CONTACT_FORM);
+      setTimeout(() => setSubmittedState(null), 12000);
     } else {
       setSubmitError({
         message:
@@ -1596,20 +1740,21 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                  {/* Anti-spam honeypot field */}
+                <form
+                  onSubmit={handleRhfSubmit(onValidSubmit)}
+                  noValidate
+                  className="space-y-4"
+                >
+                  {/* Anti-spam honeypot & hidden RHF timeline registration */}
                   <input
                     type="text"
-                    name="_honey"
-                    value={formData.honey}
-                    onChange={(e) =>
-                      setFormData({ ...formData, honey: e.target.value })
-                    }
+                    {...register('honey')}
                     tabIndex={-1}
                     autoComplete="off"
                     className="hidden"
                     aria-hidden="true"
                   />
+                  <input type="hidden" {...timelineField} />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Name Field */}
@@ -1624,14 +1769,11 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                       <input
                         type="text"
                         required
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
+                        {...nameField}
                         placeholder={isAr ? 'مثال: أحمد محمد' : 'e.g. John Doe'}
-                        aria-invalid={Boolean(submitAttempted && nameError)}
+                        aria-invalid={showError('name')}
                         className={`w-full h-11 px-4 text-sm border transition-colors outline-none ${
-                          submitAttempted && nameError
+                          showError('name')
                             ? 'border-[#f05246]'
                             : 'border-transparent focus:border-[#f05246]'
                         } ${
@@ -1640,9 +1782,9 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                             : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                         }`}
                       />
-                      {submitAttempted && nameError && (
+                      {showError('name') && (
                         <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                          {nameError}
+                          {errors.name?.message}
                         </p>
                       )}
                     </div>
@@ -1660,14 +1802,11 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                         type="email"
                         dir="ltr"
                         required
-                        value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
+                        {...emailField}
                         placeholder="name@company.com"
-                        aria-invalid={Boolean(submitAttempted && emailError)}
+                        aria-invalid={showError('email')}
                         className={`w-full h-11 px-4 text-sm border font-mono transition-colors outline-none ${
-                          submitAttempted && emailError
+                          showError('email')
                             ? 'border-[#f05246]'
                             : 'border-transparent focus:border-[#f05246]'
                         } ${
@@ -1676,9 +1815,9 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                             : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                         }`}
                       />
-                      {submitAttempted && emailError && (
+                      {showError('email') && (
                         <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                          {emailError}
+                          {errors.email?.message}
                         </p>
                       )}
                     </div>
@@ -1697,7 +1836,7 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                     <div
                       ref={countryPickerRef}
                       className={`relative flex items-stretch border transition-colors ${
-                        submitAttempted && phoneError
+                        showError('phone')
                           ? 'border-[#f05246]'
                           : countryMenuOpen
                           ? 'border-[#f05246]'
@@ -1741,17 +1880,20 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                       <input
                         type="tel"
                         inputMode="numeric"
-                        dir={formData.phone ? 'ltr' : isAr ? 'rtl' : 'ltr'}
+                        dir={watchedPhone ? 'ltr' : isAr ? 'rtl' : 'ltr'}
                         required
                         maxLength={maxPhoneDigits}
-                        value={formData.phone}
+                        ref={phoneField.ref}
+                        name={phoneField.name}
+                        onBlur={phoneField.onBlur}
+                        value={watchedPhone}
                         onChange={(e) => handlePhoneChange(e.target.value)}
                         placeholder={
                           isAr
                             ? selectedCountry.placeholderAr
                             : selectedCountry.placeholderEn
                         }
-                        aria-invalid={Boolean(submitAttempted && phoneError)}
+                        aria-invalid={showError('phone')}
                         className={`flex-1 min-w-0 h-11 px-3.5 text-sm font-mono bg-transparent outline-none ${
                           isAr ? 'text-right placeholder:text-right' : 'text-left'
                         } ${
@@ -1839,10 +1981,10 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                                         setCountryIso(country.iso);
                                         setCountryMenuOpen(false);
                                         setCountrySearch('');
-                                        setFormData((prev) => ({
-                                          ...prev,
-                                          phone: '',
-                                        }));
+                                        setValue('phone', '', {
+                                          shouldValidate: false,
+                                          shouldTouch: false,
+                                        });
                                       }}
                                       className={`w-full px-3 py-2 text-start flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                                         isCurrent
@@ -1906,40 +2048,120 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                       </AnimatePresence>
                     </div>
 
-                    {submitAttempted && phoneError && (
+                    {showError('phone') && (
                       <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                        {phoneError}
+                        {errors.phone?.message}
                       </p>
                     )}
                   </div>
 
+                  {/* Optional Company & Timeline Selections */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${
+                          isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
+                        }`}
+                      >
+                        {isAr
+                          ? 'الشركة / العلامة التجارية (اختياري)'
+                          : 'Company / Brand (Optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        {...companyField}
+                        placeholder={
+                          isAr ? 'مثال: شركة النخبة للتجارة' : 'e.g. Acme Co.'
+                        }
+                        className={`w-full h-11 px-4 text-sm border border-transparent focus:border-[#f05246] transition-colors outline-none ${
+                          isDark
+                            ? 'bg-black/45 text-[#f1f1ef] placeholder:text-white/35'
+                            : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
+                        }`}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${
+                          isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
+                        }`}
+                      >
+                        {isAr
+                          ? 'التوقيت المفضل للتسليم'
+                          : 'Preferred Timeline'}
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5 h-11">
+                        {TIMELINE_OPTIONS.map((opt) => {
+                          const val = isAr ? opt.valueAr : opt.valueEn;
+                          const isChosen =
+                            watchedTimeline === opt.valueAr ||
+                            watchedTimeline === opt.valueEn;
+                          return (
+                            <button
+                              key={opt.valueEn}
+                              type="button"
+                              onClick={() =>
+                                setValue('timeline', isChosen ? '' : val, {
+                                  shouldDirty: true,
+                                })
+                              }
+                              className={`px-1.5 text-[10px] sm:text-[10.5px] font-semibold leading-tight text-center transition-colors cursor-pointer ${
+                                isChosen
+                                  ? 'bg-[#f05246] text-white'
+                                  : isDark
+                                  ? 'bg-black/45 text-[#b8b8b2] hover:text-white'
+                                  : 'bg-[#FAF4E6] text-[#4e4a42] hover:text-[#161619]'
+                              }`}
+                            >
+                              {val}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Project Brief Textarea */}
                   <div>
-                    <label
-                      className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${
-                        isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
-                      }`}
-                    >
-                      {isAr
-                        ? 'نبذة مختصرة عن المشروع *'
-                        : 'Short Project Brief *'}
-                    </label>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label
+                        className={`block text-xs font-mono uppercase tracking-wider ${
+                          isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
+                        }`}
+                      >
+                        {isAr
+                          ? 'نبذة مختصرة عن المشروع *'
+                          : 'Short Project Brief *'}
+                      </label>
+                      <span
+                        className={`text-[10.5px] font-mono ${
+                          briefWordCount >= MIN_BRIEF_WORDS
+                            ? isDark
+                              ? 'text-emerald-400'
+                              : 'text-emerald-700'
+                            : isDark
+                            ? 'text-[#a3a39d]'
+                            : 'text-[#5c574e]'
+                        }`}
+                      >
+                        {briefWordCount} / {MIN_BRIEF_WORDS}{' '}
+                        {isAr ? 'كلمات' : 'words'}
+                      </span>
+                    </div>
 
                     <textarea
                       rows={4}
                       required
-                      value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
+                      {...messageField}
                       placeholder={
                         isAr
                           ? 'اكتب نبذة مختصرة لا تقل عن 5 كلمات حول المشروع أو المطلوب تنفيذه...'
                           : 'Write a short brief (at least 5 words) about your project or scope...'
                       }
-                      aria-invalid={Boolean(submitAttempted && briefError)}
+                      aria-invalid={showError('message')}
                       className={`w-full p-4 text-sm border transition-colors outline-none resize-none ${
-                        submitAttempted && briefError
+                        showError('message')
                           ? 'border-[#f05246]'
                           : 'border-transparent focus:border-[#f05246]'
                       } ${
@@ -1948,11 +2170,33 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                           : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                       }`}
                     />
-                    {submitAttempted && briefError && (
+                    {showError('message') && (
                       <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                        {briefError}
+                        {errors.message?.message}
                       </p>
                     )}
+                  </div>
+
+                  {/* Selected Package & Data Recap Banner (sent verbatim in the email) */}
+                  <div
+                    className={`px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs ${
+                      isDark
+                        ? 'bg-black/40 border-white/[0.08] text-[#e5e5e0]'
+                        : 'bg-[#FAF4E6] border-[#161619]/[0.1] text-[#161619]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="px-1.5 py-0.5 font-mono text-[10px] font-bold bg-[#f05246] text-white shrink-0">
+                        #{activePlan.num}
+                      </span>
+                      <span className="font-semibold truncate">
+                        {activePlanTitle}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold text-[#f05246] shrink-0">
+                      {activePlanPriceText} •{' '}
+                      {isAr ? activePlan.durationAr : activePlan.durationEn}
+                    </span>
                   </div>
 
                   {/* Confirmation / Error Feedback Banners */}
@@ -1970,11 +2214,11 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                       <span>
                         {submittedState.needsActivation
                           ? isAr
-                            ? `تم استلام طلبك لباقة «${submittedState.planName}» وتوجيه رسالة التفعيل لأول مرة إلى ${PERSONAL_INFO.email}.`
-                            : `Request for "${submittedState.planName}" queued and first-time activation sent to ${PERSONAL_INFO.email}.`
+                            ? `تم استلام طلبك رقم #${submittedState.inquiryNumber} لباقة «${submittedState.planName}» وتوجيه رسالة التفعيل لأول مرة إلى ${PERSONAL_INFO.email}.`
+                            : `Request #${submittedState.inquiryNumber} for "${submittedState.planName}" queued and first-time activation sent to ${PERSONAL_INFO.email}.`
                           : isAr
-                          ? `تم إرسال طلبك لباقة «${submittedState.planName}» بنجاح إلى البريد الإلكتروني! سأتواصل معك في أقرب وقت.`
-                          : `Request for "${submittedState.planName}" sent to ${PERSONAL_INFO.email}! I'll get back to you soon.`}
+                          ? `تم إرسال طلبك رقم #${submittedState.inquiryNumber} لباقة «${submittedState.planName}» بنجاح إلى البريد الإلكتروني! سأتواصل معك في أقرب وقت.`
+                          : `Request #${submittedState.inquiryNumber} for "${submittedState.planName}" sent to ${PERSONAL_INFO.email}! I'll get back to you soon.`}
                       </span>
                     </motion.div>
                   )}

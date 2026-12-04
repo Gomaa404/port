@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|projects/|fonts/|cursors/|favicon\\.|apple-touch-icon|AG_|ag-|Abdallah|pixel-|full-pixel-|lofi-).*)",
+      "source": "/((?!api/|assets/|projects/|fonts/|cursors/|favicon\\.|apple-touch-icon|AG_|ag-|Abdallah|pixel-|full-pixel-|lofi-).*)",
       "destination": "/index.html"
     }
   ],

@@ -25,6 +25,12 @@ import {
   ROUTE_TITLES,
   normalizePath,
 } from './utils/routes';
+import {
+  STORAGE_KEYS,
+  getInitialTheme,
+  getInitialLanguage,
+  writeStorage,
+} from './utils/preferences';
 
 // Lazy-load secondary routes to keep initial Home bundle lightweight & fast
 const ProjectsPage = lazy(() =>
@@ -82,8 +88,8 @@ function MainAppContent() {
   const pathSectionId = PATH_TO_SECTION[cleanPath];
   const isHomeRoute = Boolean(pathSectionId);
 
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+  const [language, setLanguage] = useState<'ar' | 'en'>(getInitialLanguage);
   const [activeSection, setActiveSection] = useState<string>(pathSectionId || 'hero');
   const [isIntroActive, setIsIntroActive] = useState<boolean>(() => cleanPath === '/');
 
@@ -142,12 +148,14 @@ function MainAppContent() {
       language === 'ar'
         ? `عبدالله جمعة · ${entry.ar}`
         : `Abdallah Gomaa · ${entry.en}`;
+    writeStorage(STORAGE_KEYS.language, language);
   }, [language, cleanPath, isHomeRoute, activeSection, pathSectionId]);
 
   useEffect(() => {
     const bgColor = theme === 'dark' ? '#000000' : '#FAF4E6';
     document.documentElement.style.backgroundColor = bgColor;
     document.body.style.backgroundColor = bgColor;
+    writeStorage(STORAGE_KEYS.theme, theme);
   }, [theme]);
 
   // Handle active section on home page scroll (rAF-throttled viewport spy for zero scroll lag)
