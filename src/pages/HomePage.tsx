@@ -35,7 +35,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       transition={{ duration: 0.25 }}
       dir={isAr ? 'rtl' : 'ltr'}
       className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
       data-node-id="20:715"
       data-name="01 · Home · ar · night · /"
@@ -105,7 +105,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   onClick={() => navigate('/projects')}
-                  className="h-[54px] sm:h-[58px] px-8 rounded-lg bg-[#f36b60] hover:bg-[#e0584d] text-[#170d0d] font-bold text-[16px] sm:text-[17px] flex items-center gap-2 cursor-pointer transition-all shadow-md group"
+                  className="h-[54px] sm:h-[58px] px-8 rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-bold text-[16px] sm:text-[17px] flex items-center gap-2 cursor-pointer border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors group"
                   data-node-id="20:746"
                   data-name="View work — Primary action"
                 >
@@ -119,10 +119,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <button
                   onClick={() => navigate('/contact')}
-                  className={`h-[54px] sm:h-[58px] px-8 rounded-lg border text-[16px] sm:text-[17px] flex items-center gap-2 cursor-pointer transition-colors ${
+                  className={`h-[54px] sm:h-[58px] px-8 rounded-none border border-transparent text-[16px] sm:text-[17px] flex items-center gap-2 cursor-pointer shadow-none transition-colors active:border-white active:ring-2 active:ring-white ${
                     isDark
-                      ? 'border-[#55555d] hover:border-white text-[#f1f1ef]'
-                      : 'border-[#e5e5e5] hover:border-black text-[#161619]'
+                      ? 'bg-[#121217] hover:bg-[#191922] text-[#f1f1ef]'
+                      : 'bg-[#f2e9d6] hover:bg-[#ebe0c8] text-[#161619]'
                   }`}
                   data-node-id="20:748"
                   data-name="Get in touch — Secondary action"
@@ -139,10 +139,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Frontend Statement Banner Card */}
             <div
-              className={`w-full lg:w-[420px] shrink-0 p-8 sm:p-10 rounded-2xl flex flex-col justify-between min-h-[380px] lg:min-h-[430px] border shadow-xl ${
+              className={`w-full lg:w-[420px] shrink-0 p-8 sm:p-10 rounded-none border-0 flex flex-col justify-between min-h-[380px] lg:min-h-[430px] ${
                 isDark
-                  ? 'bg-[#21182c] border-[#392b4a] text-[#d1b8e6]'
-                  : 'bg-[#ede5f7] border-[#d8c7ed] text-[#422c5e]'
+                  ? 'bg-[#121217] text-white'
+                  : 'bg-[#f2e9d6] text-[#161619]'
               }`}
               data-node-id="20:750"
               data-name="Frontend statement"
@@ -252,10 +252,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {/* Card 01 */}
             <div
-              className={`p-6 sm:p-8 rounded-xl border flex flex-col justify-between min-h-[220px] transition-all hover:border-[#f36b60]/60 ${
+              className={`p-6 sm:p-8 rounded-none border-0 flex flex-col justify-between min-h-[220px] transition-colors ${
                 isDark
-                  ? 'bg-[#141418] border-[#34343b]'
-                  : 'bg-[#ffffff] border-[#e5e5e5]'
+                  ? 'bg-[#121217] hover:bg-[#191922]'
+                  : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
               }`}
               data-node-id="20:763"
             >
@@ -287,10 +287,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Card 02 */}
             <div
-              className={`p-6 sm:p-8 rounded-xl border flex flex-col justify-between min-h-[220px] transition-all hover:border-[#f36b60]/60 ${
+              className={`p-6 sm:p-8 rounded-none border-0 flex flex-col justify-between min-h-[220px] transition-colors ${
                 isDark
-                  ? 'bg-[#141418] border-[#34343b]'
-                  : 'bg-[#ffffff] border-[#e5e5e5]'
+                  ? 'bg-[#121217] hover:bg-[#191922]'
+                  : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
               }`}
               data-node-id="20:768"
             >
@@ -322,10 +322,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Card 03 */}
             <div
-              className={`p-6 sm:p-8 rounded-xl border flex flex-col justify-between min-h-[220px] transition-all hover:border-[#f36b60]/60 ${
+              className={`p-6 sm:p-8 rounded-none border-0 flex flex-col justify-between min-h-[220px] transition-colors ${
                 isDark
-                  ? 'bg-[#141418] border-[#34343b]'
-                  : 'bg-[#ffffff] border-[#e5e5e5]'
+                  ? 'bg-[#121217] hover:bg-[#191922]'
+                  : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
               }`}
               data-node-id="20:773"
             >
@@ -394,10 +394,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div
                 key={proj.id}
                 onClick={() => navigate(`/case-study/${proj.id}`)}
-                className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 hover:shadow-2xl ${
+                className={`group cursor-pointer rounded-none border-0 overflow-hidden transition-colors duration-200 ${
                   isDark
-                    ? 'bg-[#141418] border-[#34343b] hover:border-[#f36b60]/60'
-                    : 'bg-[#ffffff] border-[#e5e5e5] hover:border-[#f36b60]/60'
+                    ? 'bg-[#121217] hover:bg-[#191922]'
+                    : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
                 }`}
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/40">
@@ -408,7 +408,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     decoding="async"
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute top-4 right-4 px-3 py-1 rounded bg-black/80 backdrop-blur-md border border-white/20 font-mono text-xs text-[#f36b60] font-bold">
+                  <div className="absolute top-4 right-4 px-3 py-1 rounded-none bg-black/80 backdrop-blur-md font-mono text-xs text-[#f36b60] font-bold">
                     {proj.num}
                   </div>
                 </div>

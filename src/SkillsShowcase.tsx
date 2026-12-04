@@ -1,4 +1,5 @@
 import React from 'react';
+import { BrushUnderline, SectionEyebrow } from './components/SectionHeading';
 import {
   SiReact,
   SiNextdotjs,
@@ -93,7 +94,7 @@ export const ROW_ONE_ICONS: SkillIconItem[] = [
   { name: 'Jira', color: '#0052CC', Icon: SiJira },
   { name: 'Siebel CRM', color: '#EA1B23', Icon: SiebelIcon },
   { name: 'Microsoft Office', color: '#D83B01', Icon: TbBrandOffice },
-  { name: 'Citrix', color: '#a855f7', Icon: SiCitrix },
+  { name: 'Citrix', color: '#ffffff', Icon: SiCitrix },
   { name: 'Postman', color: '#FF6C37', Icon: SiPostman },
 ];
 
@@ -123,22 +124,60 @@ export const ROW_TWO_ICONS: SkillIconItem[] = [
 interface SkillsShowcaseProps {
   isDark?: boolean;
   isAr?: boolean;
+  standalone?: boolean;
+  sectionId?: string;
+  eyebrowPrefix?: string;
 }
 
 export const SkillsShowcase: React.FC<SkillsShowcaseProps> = ({
   isDark = true,
   isAr = true,
+  standalone = false,
+  sectionId = 'tools',
+  eyebrowPrefix = '02 / ',
 }) => {
+  const Wrapper = standalone ? 'section' : 'div';
+  const wrapperClassName = standalone
+    ? 'w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 py-12 sm:py-18 lg:py-20'
+    : 'w-full mt-16 sm:mt-20 pt-6';
+
   return (
-    <div className="w-full mt-16 sm:mt-20 pt-6">
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#f05246] animate-pulse" />
-          <p className={`${isAr ? 'font-cairo' : 'font-mono'} text-[13px] sm:text-[14px] uppercase tracking-wider font-semibold text-[#f05246]`}>
-            {isAr ? 'الأدوات والتقنيات البرمجية' : 'TECH STACK & TOOLS'}
-          </p>
-        </div>
+    <Wrapper id={standalone ? sectionId : undefined} className={wrapperClassName}>
+      {/* Unified Header */}
+      <div className="mb-6 sm:mb-8">
+        <SectionEyebrow
+          label={`${standalone ? eyebrowPrefix : ''}${isAr ? 'الأدوات والتقنيات البرمجية' : 'TECH STACK & TOOLS'}`}
+          isDark={isDark}
+          isAr={isAr}
+          className={standalone ? 'mb-3' : 'mb-0'}
+        />
+        {standalone && (
+          <h2
+            className={`${
+              isAr ? 'font-cairo font-black' : 'font-sans font-black'
+            } text-[28px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-tight ${
+              isDark ? 'text-[#f1f1ef]' : 'text-[#161619]'
+            }`}
+          >
+            {isAr ? (
+              <>
+                الأدوات{' '}
+                <span className="relative inline-block pb-1">
+                  <span className="relative z-10 text-[#f05246]">والتقنيات</span>
+                  <BrushUnderline />
+                </span>
+              </>
+            ) : (
+              <>
+                Tech{' '}
+                <span className="relative inline-block pb-1">
+                  <span className="relative z-10 text-[#f05246]">Stack</span>
+                  <BrushUnderline />
+                </span>
+              </>
+            )}
+          </h2>
+        )}
       </div>
 
       {/* Infinite Marquee Track: ONLY ICONS in two seamless moving rows */}
@@ -148,22 +187,22 @@ export const SkillsShowcase: React.FC<SkillsShowcaseProps> = ({
           className={`pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-28 z-20 transition-colors ${
             isDark
               ? 'bg-gradient-to-r from-black via-black/85 to-transparent'
-              : 'bg-gradient-to-r from-white via-white/85 to-transparent'
+              : 'bg-gradient-to-r from-[#FAF4E6] via-[#FAF4E6]/85 to-transparent'
           }`}
         />
         <div
           className={`pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 z-20 transition-colors ${
             isDark
               ? 'bg-gradient-to-l from-black via-black/85 to-transparent'
-              : 'bg-gradient-to-l from-white via-white/85 to-transparent'
+              : 'bg-gradient-to-l from-[#FAF4E6] via-[#FAF4E6]/85 to-transparent'
           }`}
         />
 
         {/* Dual Marquee Rows */}
-        <div className="skills-mask-fade w-full py-1 space-y-3.5 sm:space-y-4">
-          {/* Row 1: Continuous smooth glide to Left */}
+        <div className="skills-mask-fade w-full py-1 space-y-4 sm:space-y-5">
+          {/* Row 1: Continuous slow glide to Left */}
           <div dir="ltr" className="flex py-2 select-none">
-            <div className="animate-marquee-left flex items-center gap-3 sm:gap-4 py-1.5">
+            <div className="animate-marquee-left flex items-center gap-4 sm:gap-5 py-1.5">
               {ROW_ONE_ICONS.concat(ROW_ONE_ICONS).map((item, index) => (
                 <SkillIconTile
                   key={`r1-${item.name}-${index}`}
@@ -174,9 +213,9 @@ export const SkillsShowcase: React.FC<SkillsShowcaseProps> = ({
             </div>
           </div>
 
-          {/* Row 2: Continuous smooth glide to Right */}
+          {/* Row 2: Continuous slow glide to Right */}
           <div dir="ltr" className="flex py-2 select-none">
-            <div className="animate-marquee-right flex items-center gap-3 sm:gap-4 py-1.5">
+            <div className="animate-marquee-right flex items-center gap-4 sm:gap-5 py-1.5">
               {ROW_TWO_ICONS.concat(ROW_TWO_ICONS).map((item, index) => (
                 <SkillIconTile
                   key={`r2-${item.name}-${index}`}
@@ -188,7 +227,7 @@ export const SkillsShowcase: React.FC<SkillsShowcaseProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </Wrapper>
   );
 };
 
@@ -216,20 +255,20 @@ const SkillIconTile: React.FC<{
     <div
       title={name}
       dir="ltr"
-      className={`h-[44px] sm:h-[48px] px-3.5 sm:px-4 rounded-xl sm:rounded-2xl border flex items-center gap-2.5 shrink-0 transition-all duration-300 select-none group cursor-default hover:scale-105 ${
+      className={`h-[50px] sm:h-[64px] px-4 sm:px-7 rounded-none border-0 flex items-center gap-2.5 sm:gap-3.5 shrink-0 transition-colors duration-200 select-none group cursor-default hover:scale-105 ${
         isDark
-          ? 'bg-[#111116] border-white/10 hover:border-[#f05246]/50 hover:bg-[#181824] shadow-[0_4px_16px_rgba(0,0,0,0.4)]'
-          : 'bg-white border-neutral-200 hover:border-[#f05246] hover:bg-neutral-50 shadow-sm'
+          ? 'bg-[#121217] hover:bg-[#1a1a22]'
+          : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
       }`}
     >
       <Icon
-        size={20}
+        size={26}
         style={{ color: iconColor }}
         className="shrink-0 transition-transform duration-300 group-hover:scale-110"
       />
       <span
-        className={`font-mono text-[12px] sm:text-[13px] font-semibold tracking-tight whitespace-nowrap ${
-          isDark ? 'text-white/90 group-hover:text-white' : 'text-neutral-800 group-hover:text-black'
+        className={`font-mono text-[14px] sm:text-[15px] font-semibold tracking-tight whitespace-nowrap ${
+          isDark ? 'text-[#f1f1ef] group-hover:text-white' : 'text-[#1c1a17] group-hover:text-black'
         }`}
       >
         {name}

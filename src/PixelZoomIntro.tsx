@@ -11,6 +11,8 @@ export interface PixelZoomIntroProps {
   theme?: 'light' | 'dark';
   /** Language: 'ar' | 'en' */
   language?: 'ar' | 'en';
+  /** Skip intro immediately (e.g. direct deep link to a Home section route) */
+  skipIntro?: boolean;
   /** Callback fired to report whether intro is actively playing */
   onActiveChange?: (isActive: boolean) => void;
 }
@@ -34,15 +36,22 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
   children,
   theme = 'dark',
   language = 'ar',
+  skipIntro = false,
   onActiveChange,
 }) => {
-  const isDark = theme === 'dark';
+  const isSiteDark = theme === 'dark';
+  // Opening intro animation always plays in Dark Mode even when the site defaults to Light Mode
+  const isDark = true;
   const isAr = language === 'ar';
 
   // ---------------------------------------------------------------------------
   // STATE MANAGEMENT
   // ---------------------------------------------------------------------------
   const [stage, setStage] = useState<Stage>(() => {
+    if (skipIntro) {
+      hasCompletedIntroOnce = true;
+      return 'completed';
+    }
     try {
       if (typeof window !== 'undefined' && sessionStorage.getItem('portfolio_intro_seen') === 'true') {
         return 'completed';
@@ -71,6 +80,10 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
   // REFS & TIMEOUTS
   // ---------------------------------------------------------------------------
   const timeoutsRef = useRef<number[]>([]);
+  const onCompleteRef = useRef(onComplete);
+  const onActiveChangeRef = useRef(onActiveChange);
+  onCompleteRef.current = onComplete;
+  onActiveChangeRef.current = onActiveChange;
 
   const addTimeout = useCallback((fn: () => void, delay: number) => {
     const id = window.setTimeout(fn, delay);
@@ -79,7 +92,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
   }, []);
 
   // ---------------------------------------------------------------------------
-  // TRANSITION TO SAFARI BROWSER & WELCOME SCREEN
+  // TRANSITION TO SAFARI BROWSER & WELCOME SCREEN (Finishes within 5s total)
   // ---------------------------------------------------------------------------
   const triggerBrowserTransition = useCallback(() => {
     // Clear any pending timeouts
@@ -89,71 +102,54 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
     setMouseClicked(true);
     setStage('browser-launch');
     setShowWelcome(true);
-    setBrowserLoadProgress(20);
+    setBrowserLoadProgress(25);
 
     // Animate browser loading progress bar
-    addTimeout(() => setBrowserLoadProgress(70), 200);
-    addTimeout(() => setBrowserLoadProgress(100), 450);
+    addTimeout(() => setBrowserLoadProgress(75), 180);
+    addTimeout(() => setBrowserLoadProgress(100), 380);
 
-    // Keep the welcome greeting on screen for ~2.2 seconds
+    // Keep the welcome greeting on screen briefly (~1.95s)
     addTimeout(() => {
       setShowWelcome(false);
-    }, 2200);
+    }, 1950);
 
     // Smoothly expand browser to full viewport
     addTimeout(() => {
       setStage('browser-expand');
-    }, 2550);
+    }, 2300);
 
-    // Finalize transition to full live site
+    // Finalize transition to full live site at ~5.0s total
     addTimeout(() => {
       hasCompletedIntroOnce = true;
       try {
         sessionStorage.setItem('portfolio_intro_seen', 'true');
       } catch (e) {}
       setStage('completed');
-      if (onComplete) onComplete();
-      if (onActiveChange) onActiveChange(false);
-    }, 3050);
-  }, [addTimeout, onComplete, onActiveChange]);
-
-  // Direct skip to full site immediately if clicked or on Esc
-  const handleSkipImmediate = useCallback(() => {
-    timeoutsRef.current.forEach(clearTimeout);
-    hasCompletedIntroOnce = true;
-    try {
-      sessionStorage.setItem('portfolio_intro_seen', 'true');
-    } catch (e) {}
-    setShowWelcome(false);
-    setStage('completed');
-    if (onComplete) onComplete();
-    if (onActiveChange) onActiveChange(false);
-  }, [onComplete, onActiveChange]);
-
-  // Direct skip of welcome screen if clicked
-  const handleSkipWelcome = useCallback(() => {
-    handleSkipImmediate();
-  }, [handleSkipImmediate]);
+      onCompleteRef.current?.();
+      onActiveChangeRef.current?.(false);
+    }, 2800);
+  }, [addTimeout]);
 
   // ---------------------------------------------------------------------------
-  // PURE MOTION TIMELINE
+  // PURE MOTION TIMELINE (Runs cleanly once on mount and enters site on finish)
   // ---------------------------------------------------------------------------
   useEffect(() => {
     if (stage === 'completed') {
-      if (onComplete) onComplete();
-      if (onActiveChange) onActiveChange(false);
+      onCompleteRef.current?.();
+      onActiveChangeRef.current?.(false);
       return;
     }
+
     timeoutsRef.current.forEach(clearTimeout);
     timeoutsRef.current = [];
 
     const fullCommand = 'npm run dev';
-    const keyDelays = [130, 95, 110, 160, 95, 90, 120, 160, 95, 90, 120];
+    const keyDelays = [95, 70, 80, 105, 70, 65, 85, 105, 70, 65, 85];
 
     // Stage 1: Typing "npm run dev"
-    let time = 280;
+    let time = 140;
     for (let i = 0; i < fullCommand.length; i++) {
-      time += keyDelays[i] || 100;
+      time += keyDelays[i] || 75;
       const partial = fullCommand.slice(0, i + 1);
       addTimeout(() => {
         setTypedCommand(partial);
@@ -161,58 +157,49 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
     }
 
     // Stage 2: Enter pressed -> Vite Output appears
-    const outputTime = time + 240;
+    const outputTime = time + 160;
     addTimeout(() => {
       setStage('output');
     }, outputTime);
 
     // Stage 3: Mouse cursor appears and glides toward the link
-    const mouseGlideTime = outputTime + 320;
+    const mouseGlideTime = outputTime + 240;
     addTimeout(() => {
       setStage('mouse-glide');
     }, mouseGlideTime);
 
     // Stage 4: Mouse arrives directly on http://localhost:5173/ and hovers
-    const mouseHoverTime = mouseGlideTime + 520;
+    const mouseHoverTime = mouseGlideTime + 380;
     addTimeout(() => {
       setStage('mouse-hover');
     }, mouseHoverTime);
 
     // Stage 5: Mouse clicks down directly on link
-    const mouseClickTime = mouseHoverTime + 380;
+    const mouseClickTime = mouseHoverTime + 240;
     addTimeout(() => {
       setStage('mouse-click');
       setMouseClicked(true);
     }, mouseClickTime);
 
-    // Stage 6: Safari Browser launches on click
-    const browserLaunchTime = mouseClickTime + 200;
+    // Stage 6: Safari Browser launches on click (~2.2s in), auto-completing at 5.0s
+    const browserLaunchTime = mouseClickTime + 150;
     addTimeout(() => {
       triggerBrowserTransition();
     }, browserLaunchTime);
 
     return () => {
       timeoutsRef.current.forEach(clearTimeout);
+      timeoutsRef.current = [];
     };
-  }, [addTimeout, triggerBrowserTransition, onComplete, onActiveChange, stage]);
-
-  // Fast-forward on [ESC] key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && stage !== 'completed') {
-        handleSkipImmediate();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [stage, handleSkipImmediate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addTimeout, triggerBrowserTransition]);
 
   // Once completed, render children full screen directly
   if (stage === 'completed') {
     return (
       <div
         className={`relative w-full min-h-screen transition-colors duration-200 ${
-          isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
+          isSiteDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
         }`}
       >
         {children}
@@ -226,7 +213,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
   return (
     <div
       className={`relative w-full min-h-screen select-none overflow-hidden font-sans transition-colors duration-300 ${
-        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-[#faf9f5] text-[#161619]'
+        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#161619]'
       }`}
     >
       {/* ===================================================================== */}
@@ -245,8 +232,8 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
         <div
           className={`absolute inset-0 transition-all duration-500 ${
             isDark
-              ? 'bg-[radial-gradient(circle_at_center,rgba(0,216,255,0.08)_0%,rgba(8,9,11,0.92)_75%)]'
-              : 'bg-[radial-gradient(circle_at_center,rgba(240,82,70,0.05)_0%,rgba(250,249,245,0.95)_75%)]'
+              ? 'bg-[radial-gradient(circle_at_center,rgba(240,82,70,0.10)_0%,rgba(8,9,11,0.92)_75%)]'
+              : 'bg-[radial-gradient(circle_at_center,rgba(240,82,70,0.05)_0%,rgba(250,244,230,0.95)_75%)]'
           }`}
         />
       </div>
@@ -265,7 +252,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className={`relative w-full max-w-2xl sm:max-w-3xl rounded-xl overflow-hidden transition-all duration-300 ${
               isDark
-                ? 'bg-black border border-[#2b2b36] shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_35px_100px_rgba(0,0,0,0.95),0_0_50px_rgba(0,216,255,0.12)]'
+                ? 'bg-black border border-white/20 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_35px_100px_rgba(0,0,0,0.95),0_0_50px_rgba(240,82,70,0.14)]'
                 : 'bg-white border border-[#dedcd3] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_30px_90px_rgba(0,0,0,0.12),0_0_40px_rgba(240,82,70,0.08)]'
             }`}
           >
@@ -354,15 +341,14 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
 
                     <div className="relative inline-flex items-center">
                       <span
-                        onClick={triggerBrowserTransition}
-                        className={`font-semibold cursor-pointer transition-all duration-150 underline-offset-4 ${
+                        className={`font-semibold transition-all duration-150 underline-offset-4 ${
                           stage === 'mouse-hover' || stage === 'mouse-click'
                             ? isDark
-                              ? 'text-[#00d8ff] underline shadow-[0_0_18px_rgba(0,216,255,0.95)]'
-                              : 'text-[#0284c7] underline shadow-[0_0_16px_rgba(2,132,199,0.7)]'
+                              ? 'text-[#f05246] underline shadow-[0_0_18px_rgba(240,82,70,0.9)]'
+                              : 'text-[#d93e32] underline shadow-[0_0_14px_rgba(240,82,70,0.55)]'
                             : isDark
-                            ? 'text-[#00d8ff]'
-                            : 'text-[#0284c7]'
+                            ? 'text-[#f05246]'
+                            : 'text-[#d93e32]'
                         }`}
                       >
                         http://localhost:5173/
@@ -406,9 +392,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
                               initial={{ scale: 0.2, opacity: 1 }}
                               animate={{ scale: 3.2, opacity: 0 }}
                               transition={{ duration: 0.35, ease: 'easeOut' }}
-                              className={`absolute top-1 left-1 w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 pointer-events-none ${
-                                isDark ? 'border-[#00d8ff]' : 'border-[#0284c7]'
-                              }`}
+                              className="absolute top-1 left-1 w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#f05246] pointer-events-none"
                             />
                           )}
                         </motion.div>
@@ -572,8 +556,8 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
                 <motion.div
                   className={`h-full transition-all duration-300 ${
                     isDark
-                      ? 'bg-gradient-to-r from-[#00d8ff] via-[#38ef7d] to-[#f05246]'
-                      : 'bg-gradient-to-r from-[#0284c7] via-[#16a34a] to-[#f05246]'
+                      ? 'bg-gradient-to-r from-[#f05246] via-[#ff7b70] to-white'
+                      : 'bg-gradient-to-r from-[#f05246] via-[#ff7b70] to-[#d93e32]'
                   }`}
                   style={{ width: `${browserLoadProgress}%` }}
                 />
@@ -585,7 +569,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
             {/* --------------------------------------------------------------- */}
             <div
               className={`relative flex-1 w-full overflow-y-auto overflow-x-hidden transition-colors duration-300 ${
-                isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
+                isSiteDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
               }`}
             >
               {/* Warm Welcome Greeting Screen */}
@@ -595,9 +579,8 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.45, ease: 'easeOut' } }}
-                    onClick={handleSkipWelcome}
-                    className={`absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer transition-colors duration-300 ${
-                      isDark ? 'bg-black' : 'bg-[#faf9f5]'
+                    className={`absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center select-none transition-colors duration-300 ${
+                      isDark ? 'bg-black' : 'bg-[#FAF4E6]'
                     }`}
                   >
                     <div className="max-w-xl mx-auto flex flex-col items-center">
@@ -637,14 +620,14 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
                       {/* Subtitle Line */}
                       <div
                         className={`mb-8 text-sm sm:text-base font-mono max-w-md ${
-                          isDark ? 'text-[#00d8ff]' : 'text-[#0284c7]'
+                          isDark ? 'text-[#f05246]' : 'text-[#d93e32]'
                         }`}
                       >
                         <SplitText
                           text={
                             isAr
                               ? 'عبدالله محمد جمعة — مطور واجهات وتجارب ويب'
-                              : 'Abdallah Mohamedgomaa — Frontend & UI Engineer'
+                              : 'Abdallah Mohamedgomaa — Frontend & UI Developer'
                           }
                           effect="fade"
                           trigger="load"
@@ -664,9 +647,7 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
                         }`}
                       >
                         <span
-                          className={`inline-block w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${
-                            isDark ? 'border-[#00d8ff]' : 'border-[#0284c7]'
-                          }`}
+                          className="inline-block w-3.5 h-3.5 border-2 border-[#f05246] border-t-transparent rounded-full animate-spin"
                         />
                         <span>
                           {isAr ? 'جاري نقلك إلى معرض الأعمال...' : 'Entering portfolio...'}
@@ -683,24 +664,6 @@ export const PixelZoomIntro: React.FC<PixelZoomIntroProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* ===================================================================== */}
-      {/* SKIP INTRO BUTTON                                                    */}
-      {/* ===================================================================== */}
-      <motion.button
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        onClick={handleSkipWelcome}
-        className={`fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer backdrop-blur-md shadow-sm ${
-          isDark
-            ? 'bg-white/10 hover:bg-white/20 text-neutral-300 border border-white/15'
-            : 'bg-black/5 hover:bg-black/10 text-[#4b4b45] border border-black/10'
-        }`}
-        title={isAr ? 'اضغط لتخطي المقدمة فوراً' : 'Press ESC or click to skip intro'}
-      >
-        {isAr ? 'تخطي المقدمة [ESC] ↵' : 'Skip intro [ESC] ↵'}
-      </motion.button>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { motion, useMotionValue, useTransform, useSpring, useScroll } from 'framer-motion';
 
@@ -184,29 +184,42 @@ export const SpotlightCard: React.FC<{
   onClick,
 }) => {
   const divRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!divRef.current) return;
+    if (!divRef.current || !overlayRef.current) return;
     const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    overlayRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    overlayRef.current.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
+  const handleMouseEnter = () => {
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = '1';
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = '0';
+    }
   };
 
   return (
     <div
       ref={divRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setOpacity(1)}
-      onMouseLeave={() => setOpacity(0)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       onClick={onClick}
       className={`relative overflow-hidden ${className}`}
     >
       <div
+        ref={overlayRef}
         className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
         style={{
-          opacity,
-          background: `radial-gradient(550px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 45%)`,
+          opacity: 0,
+          background: `radial-gradient(550px circle at var(--mx, 50%) var(--my, 50%), ${spotlightColor}, transparent 45%)`,
         }}
       />
       {children}

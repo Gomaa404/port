@@ -1,115 +1,282 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
-  HashRouter,
+  BrowserRouter,
   Routes,
   Route,
+  Navigate,
   useLocation,
   useNavigate,
 } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 
 import { FloatingControls } from './FloatingControls';
-import { NavigationEditorialMenu } from './NavigationEditorialMenu';
-import { SidebarNav, NavSectionItem } from './SidebarNav';
+import { SidebarNav } from './SidebarNav';
 import { PersonalHome } from './PersonalHome';
 import { PixelZoomIntro } from './PixelZoomIntro';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { CaseStudyPage } from './pages/CaseStudyPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { ProcessPage } from './pages/ProcessPage';
-import { CatalogPage } from './pages/CatalogPage';
-import { DotPage } from './pages/DotPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { ErrorPage } from './pages/ErrorPage';
-import { LoadingPage } from './pages/LoadingPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import ErrorPage from './pages/ErrorPage';
+import { PROJECTS } from './portfolioData';
+import { cancelActiveSmoothScroll, smoothScrollToSectionId, smoothScrollToTop } from './utils/smoothScroll';
+import {
+  HOME_SECTIONS,
+  SECTION_TO_PATH,
+  PATH_TO_SECTION,
+  HOME_SECTION_TITLES,
+  ROUTE_TITLES,
+  normalizePath,
+} from './utils/routes';
 
-const HOME_SECTIONS: NavSectionItem[] = [
-  { id: 'hero', num: '01', labelEn: 'HOME', labelAr: 'الرئيسية' },
-  { id: 'bio', num: '02', labelEn: 'IDENTITY', labelAr: 'الهوية' },
-  { id: 'about-preview', num: '03', labelEn: 'ABOUT', labelAr: 'نبذة عني' },
-  { id: 'career-journey', num: '04', labelEn: 'CAREER', labelAr: 'المسار المهني' },
-  { id: 'skills', num: '05', labelEn: 'CAPABILITIES', labelAr: 'ما أقدمه' },
-  { id: 'selected-work', num: '06', labelEn: 'SELECTED WORK', labelAr: 'أعمال مختارة' },
-  { id: 'contact', num: '07', labelEn: 'TALK', labelAr: 'لنتحدث' },
-];
+// Lazy-load secondary routes to keep initial Home bundle lightweight & fast
+const ProjectsPage = lazy(() =>
+  import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+);
+const UpdatesPage = lazy(() => import('./pages/UpdatesPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const CaseStudyPage = lazy(() =>
+  import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage }))
+);
+const CatalogPage = lazy(() =>
+  import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
+);
+const DotPage = lazy(() =>
+  import('./pages/DotPage').then((m) => ({ default: m.DotPage }))
+);
+const LoadingPage = lazy(() => import('./pages/LoadingPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+const PageSuspenseFallback: React.FC<{ isDark: boolean }> = ({ isDark }) => (
+  <div
+    className={`min-h-screen w-full transition-colors duration-200 ${
+      isDark ? 'bg-black' : 'bg-[#FAF4E6]'
+    }`}
+  />
+);
 
 function ScrollToTopOnRouteChange() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const prevIsHomeRef = useRef<boolean>(Boolean(PATH_TO_SECTION[normalizePath(pathname)]));
 
   useEffect(() => {
+    const clean = normalizePath(pathname);
+    const currentIsHome = Boolean(PATH_TO_SECTION[clean]);
+    const wasHome = prevIsHomeRef.current;
+    prevIsHomeRef.current = currentIsHome;
+
+    // Never snap scroll to top when moving between Home section routes (e.g. / <-> /tools)
+    if (currentIsHome && wasHome) return;
+    if ((state as { scrollTo?: string } | null)?.scrollTo) return;
+    if (currentIsHome && clean !== '/') return;
+
+    cancelActiveSmoothScroll();
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+  }, [pathname, state]);
 
   return null;
 }
 
 function MainAppContent() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
-  const [editorialMenuOpen, setEditorialMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('hero');
-  const [isIntroActive, setIsIntroActive] = useState<boolean>(true);
-
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Intro is only active on the home route
-  const isIntroShowing = location.pathname === '/' && isIntroActive;
+  const cleanPath = normalizePath(location.pathname);
+  const pathSectionId = PATH_TO_SECTION[cleanPath];
+  const isHomeRoute = Boolean(pathSectionId);
 
-  // Apply html dir and theme classes
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
+  const [activeSection, setActiveSection] = useState<string>(pathSectionId || 'hero');
+  const [isIntroActive, setIsIntroActive] = useState<boolean>(() => cleanPath === '/');
+
+  // Lock scroll spy briefly during click-triggered smooth scroll to prevent title/indicator jitter
+  const programmaticScrollUntilRef = useRef<number>(0);
+  const skipNextRouteScrollRef = useRef<boolean>(false);
+
+  const isIntroShowing = cleanPath === '/' && isIntroActive;
+
+  // Support legacy hash links (e.g. /#/projects -> /projects, /#tools -> /tools)
   useEffect(() => {
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = language;
-  }, [language]);
+    const hash = window.location.hash;
+    if (!hash) return;
 
-  // Handle active section on home page scroll
-  useEffect(() => {
-    if (location.pathname !== '/') return;
-
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 220;
-      for (const sec of HOME_SECTIONS) {
-        const el = document.getElementById(sec.id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(sec.id);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [location.pathname]);
-
-  const scrollToSection = (id: string) => {
-    setEditorialMenuOpen(false);
-    if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          const offset = 80;
-          const elementPosition = el.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
-        }
-      }, 100);
+    if (hash.startsWith('#/')) {
+      navigate(hash.slice(1), { replace: true });
       return;
     }
 
-    const el = document.getElementById(id);
-    if (el) {
-      const offset = 80;
-      const elementPosition = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+    const anchor = hash.slice(1);
+    if (anchor && SECTION_TO_PATH[anchor]) {
+      navigate(SECTION_TO_PATH[anchor], { replace: true });
     }
+  }, [navigate]);
+
+  // Sync html attributes & dynamic localized document.title across routes AND active Home section
+  useEffect(() => {
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+
+    let entry: { ar: string; en: string };
+
+    if (isHomeRoute) {
+      entry =
+        HOME_SECTION_TITLES[activeSection] ||
+        HOME_SECTION_TITLES[pathSectionId] ||
+        HOME_SECTION_TITLES.hero;
+    } else if (cleanPath.startsWith('/case-study')) {
+      const slug = cleanPath.replace(/^\/case-study\/?/, '');
+      const matchedProject = slug
+        ? PROJECTS.find(
+            (p) =>
+              String(p.id) === slug ||
+              p.title.toLowerCase() === slug.toLowerCase() ||
+              p.title.toLowerCase().replace(/\s+/g, '-') === slug.toLowerCase()
+          )
+        : undefined;
+      entry = matchedProject
+        ? { ar: `دراسة الحالة · ${matchedProject.title}`, en: `Case Study · ${matchedProject.title}` }
+        : ROUTE_TITLES['/case-study'];
+    } else {
+      entry = ROUTE_TITLES[cleanPath] || { ar: 'الصفحة غير موجودة', en: '404 Not Found' };
+    }
+
+    document.title =
+      language === 'ar'
+        ? `عبدالله جمعة · ${entry.ar}`
+        : `Abdallah Gomaa · ${entry.en}`;
+  }, [language, cleanPath, isHomeRoute, activeSection, pathSectionId]);
+
+  useEffect(() => {
+    const bgColor = theme === 'dark' ? '#000000' : '#FAF4E6';
+    document.documentElement.style.backgroundColor = bgColor;
+    document.body.style.backgroundColor = bgColor;
+  }, [theme]);
+
+  // Handle active section on home page scroll (rAF-throttled viewport spy for zero scroll lag)
+  useEffect(() => {
+    if (!isHomeRoute) return;
+
+    let rafLock = false;
+
+    const computeActiveSection = () => {
+      rafLock = false;
+      if (performance.now() < programmaticScrollUntilRef.current) return;
+
+      if (window.scrollY < 80) {
+        setActiveSection((prev) => (prev === HOME_SECTIONS[0].id ? prev : HOME_SECTIONS[0].id));
+        return;
+      }
+
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48;
+      if (nearBottom) {
+        const lastId = HOME_SECTIONS[HOME_SECTIONS.length - 1].id;
+        setActiveSection((prev) => (prev === lastId ? prev : lastId));
+        return;
+      }
+
+      const triggerY = window.innerHeight * 0.35;
+      let matchedId = HOME_SECTIONS[0].id;
+
+      for (const sec of HOME_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY && rect.bottom > triggerY) {
+          matchedId = sec.id;
+          break;
+        }
+        if (rect.top <= triggerY) {
+          matchedId = sec.id;
+        }
+      }
+
+      setActiveSection((prev) => (prev === matchedId ? prev : matchedId));
+    };
+
+    const handleScroll = () => {
+      if (rafLock) return;
+      rafLock = true;
+      requestAnimationFrame(computeActiveSection);
+    };
+
+    computeActiveSection();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomeRoute, isIntroShowing]);
+
+  // Handle direct deep-link section routes (/tools, /skills, /about, /contact, etc.) & browser back/forward
+  useEffect(() => {
+    if (!isHomeRoute) return;
+
+    if (skipNextRouteScrollRef.current) {
+      skipNextRouteScrollRef.current = false;
+      return;
+    }
+
+    const stateTarget = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    const targetId = stateTarget || pathSectionId;
+    if (!targetId) return;
+
+    if (targetId !== 'hero') {
+      setIsIntroActive(false);
+    }
+
+    setActiveSection(targetId);
+
+    if (targetId === 'hero') {
+      programmaticScrollUntilRef.current = performance.now() + 900;
+      smoothScrollToTop();
+      return;
+    }
+
+    let attempts = 0;
+    const tryScroll = () => {
+      programmaticScrollUntilRef.current = performance.now() + 1100;
+      if (smoothScrollToSectionId(targetId) || attempts > 45) {
+        return;
+      }
+      attempts += 1;
+      requestAnimationFrame(tryScroll);
+    };
+    const timer = setTimeout(() => requestAnimationFrame(tryScroll), 50);
+    return () => clearTimeout(timer);
+  }, [isHomeRoute, pathSectionId, location.state]);
+
+  const scrollToSection = (id: string) => {
+    if (id.startsWith('route:')) {
+      const targetPath = id.slice('route:'.length);
+      navigate(targetPath);
+      return;
+    }
+
+    const targetPath = SECTION_TO_PATH[id] || '/';
+    programmaticScrollUntilRef.current = performance.now() + 1100;
     setActiveSection(id);
+
+    if (!isHomeRoute) {
+      navigate(targetPath, { state: { scrollTo: id } });
+      return;
+    }
+
+    if (cleanPath !== targetPath) {
+      skipNextRouteScrollRef.current = true;
+      navigate(targetPath);
+    }
+
+    if (id === 'hero') {
+      smoothScrollToTop();
+    } else {
+      smoothScrollToSectionId(id);
+    }
   };
+
+  const sidebarSections = isHomeRoute && !isIntroShowing ? HOME_SECTIONS : [];
+
+  // Normalize home section paths so switching / <-> /tools <-> /lets-talk never unmounts PersonalHome
+  const transitionKey = isHomeRoute ? 'home-view' : cleanPath;
+  const routesLocation = isHomeRoute
+    ? { ...location, pathname: '/' }
+    : { ...location, pathname: cleanPath };
 
   return (
     <div
@@ -117,18 +284,13 @@ function MainAppContent() {
       className={`relative min-h-screen transition-colors duration-200 ${
         theme === 'dark'
           ? 'bg-black text-[#f1f1ef]'
-          : 'bg-white text-[#111111]'
+          : 'bg-[#FAF4E6] text-[#111111]'
       } selection:bg-[#f05246] selection:text-white`}
     >
-      {/* Floating Controls (AG Logo + Lang, Theme, Menu) */}
+      {/* Navigation Top Bar */}
       <FloatingControls
-        onOpenMenu={() => setEditorialMenuOpen(true)}
         onLogoClick={() => {
-          if (location.pathname === '/') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            navigate('/');
-          }
+          scrollToSection('hero');
         }}
         theme={theme}
         onThemeToggle={setTheme}
@@ -137,139 +299,115 @@ function MainAppContent() {
         hideMenus={isIntroShowing}
       />
 
-      {/* Editorial Menu Fullscreen Overlay */}
-      <NavigationEditorialMenu
-        isOpen={editorialMenuOpen}
-        onClose={() => setEditorialMenuOpen(false)}
-        activePath={location.pathname}
-        language={language}
-        onLanguageToggle={setLanguage}
-      />
-
-      {/* Sidebar Nav: Fixed Sidebar with Logo, Section Indicators, and Theme/Language/Menu Controls */}
+      {/* Fixed Right UL-Only Sidebar Indicator Rail (Home only) */}
       <SidebarNav
-        sections={(!isIntroShowing && location.pathname === '/') ? HOME_SECTIONS : []}
+        sections={sidebarSections}
         activeSection={activeSection}
         onNavigate={scrollToSection}
         language={language}
-        onLanguageToggle={setLanguage}
         theme={theme}
-        onThemeToggle={setTheme}
-        onOpenMenu={() => setEditorialMenuOpen(true)}
-        hideMenus={isIntroShowing}
-        onLogoClick={() => {
-          if (location.pathname === '/') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            navigate('/');
-          }
-        }}
+        hideMenus={!isHomeRoute || isIntroShowing}
       />
 
-      {/* Main Content Area — Full width, transparent floating sidebar over content */}
+      {/* Main Content Area */}
       <main className="w-full min-h-screen">
-        {/* Page Routes */}
-        <AnimatePresence mode="wait">
-          <ErrorBoundary theme={theme} language={language}>
-          <Routes location={location} key={location.pathname}>
-            <Route
-              path="/"
-              element={
-                <PixelZoomIntro
-                  theme={theme}
-                  language={language}
-                  onActiveChange={setIsIntroActive}
-                  onComplete={() => setIsIntroActive(false)}
-                >
-                  <PersonalHome
-                    onNavigate={(target) => {
-                      if (target === 'projects') {
-                        navigate('/projects');
-                      } else if (target === 'about') {
-                        navigate('/about');
-                      } else {
-                        scrollToSection(target);
-                      }
-                    }}
-                    onOpenCaseStudy={(caseStudyId) => {
-                      navigate(`/case-study/${caseStudyId}`);
-                    }}
-                    onOpenContact={() => {
-                      const contactEl = document.getElementById('contact');
-                      if (contactEl) {
-                        const y = contactEl.getBoundingClientRect().top + window.scrollY;
-                        window.scrollTo({ top: y - 80, behavior: 'smooth' });
-                      } else {
-                        navigate('/contact');
-                      }
-                    }}
-                    onScrollToTop={() => {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    theme={theme}
-                    language={language}
-                  />
-                </PixelZoomIntro>
-              }
-            />
-            <Route
-              path="/about"
-              element={<AboutPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/process"
-              element={<ProcessPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/projects"
-              element={<ProjectsPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/case-study"
-              element={<CaseStudyPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/case-study/:id"
-              element={<CaseStudyPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/catalog"
-              element={<CatalogPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/dot"
-              element={<DotPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/contact"
-              element={<ContactPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/loading"
-              element={<LoadingPage theme={theme} language={language} />}
-            />
-            <Route
-              path="/error"
-              element={<ErrorPage theme={theme} language={language} />}
-            />
-            <Route
-              path="*"
-              element={<NotFoundPage theme={theme} language={language} />}
-            />
-          </Routes>
+        <ErrorBoundary resetKey={transitionKey} theme={theme} language={language}>
+          <Suspense fallback={<PageSuspenseFallback isDark={theme === 'dark'} />}>
+            <AnimatePresence mode="wait">
+              <Routes location={routesLocation} key={transitionKey}>
+                <Route
+                  path="/"
+                  element={
+                    <PixelZoomIntro
+                      theme={theme}
+                      language={language}
+                      skipIntro={cleanPath !== '/'}
+                      onActiveChange={setIsIntroActive}
+                      onComplete={() => setIsIntroActive(false)}
+                    >
+                      <PersonalHome
+                        onNavigate={(target) => {
+                          if (target === 'projects') {
+                            navigate('/projects');
+                          } else {
+                            scrollToSection(target);
+                          }
+                        }}
+                        onOpenCaseStudy={(caseStudyId) => {
+                          navigate(`/case-study/${caseStudyId}`);
+                        }}
+                        onScrollToTop={() => {
+                          scrollToSection('hero');
+                        }}
+                        theme={theme}
+                        language={language}
+                      />
+                    </PixelZoomIntro>
+                  }
+                />
+                <Route
+                  path="/projects"
+                  element={<ProjectsPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/updates"
+                  element={<UpdatesPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/contact"
+                  element={<ContactPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/talk"
+                  element={<Navigate to="/contact" replace />}
+                />
+                <Route
+                  path="/process"
+                  element={<Navigate to="/updates" replace />}
+                />
+                <Route
+                  path="/case-study"
+                  element={<CaseStudyPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/case-study/:id"
+                  element={<CaseStudyPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/catalog"
+                  element={<CatalogPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/dot"
+                  element={<DotPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/loading"
+                  element={<LoadingPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="/error"
+                  element={<ErrorPage theme={theme} language={language} />}
+                />
+                <Route
+                  path="*"
+                  element={<NotFoundPage theme={theme} language={language} />}
+                />
+              </Routes>
+            </AnimatePresence>
+          </Suspense>
         </ErrorBoundary>
-      </AnimatePresence>
-    </main>
-  </div>
-);
+      </main>
+    </div>
+  );
 }
 
 export function App() {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <ScrollToTopOnRouteChange />
       <MainAppContent />
-    </HashRouter>
+    </BrowserRouter>
   );
 }
 

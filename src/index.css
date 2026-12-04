@@ -23,8 +23,8 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #000000;
-  color: #f1f1ef;
+  background-color: #FAF4E6;
+  color: #161619;
   overflow-x: hidden;
   cursor: url('/cursors/pixel-cursor.svg') 0 0, url('/cursors/pixel-cursor.png') 0 0, auto;
 }
@@ -148,14 +148,30 @@ textarea {
 .animate-marquee-left {
   display: flex;
   width: max-content;
-  animation: marquee-scroll-left 36s linear infinite;
+  animation: marquee-scroll-left 72s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-right {
   display: flex;
   width: max-content;
-  animation: marquee-scroll-right 36s linear infinite;
+  animation: marquee-scroll-right 72s linear infinite;
+  will-change: transform;
+}
+
+.animate-gallery-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll-left 135s linear infinite;
+  animation-play-state: running !important;
+  will-change: transform;
+}
+
+.animate-gallery-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll-right 142s linear infinite;
+  animation-play-state: running !important;
   will-change: transform;
 }
 

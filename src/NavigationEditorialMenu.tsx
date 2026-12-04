@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PERSONAL_INFO, SOCIAL_LINKS } from './portfolioData';
+import { smoothScrollToSectionId } from './utils/smoothScroll';
 
 interface NavigationEditorialMenuProps {
   isOpen: boolean;
@@ -21,11 +22,7 @@ export interface MenuItem {
 
 export const MENU_ITEMS: MenuItem[] = [
   { num: '01', nameEn: 'Home', nameAr: 'الرئيسية', path: '/' },
-  { num: '02', nameEn: 'About', nameAr: 'نبذة عني', path: '/about' },
-  { num: '03', nameEn: 'Process', nameAr: 'خطوات العمل', path: '/process' },
-  { num: '04', nameEn: 'Projects', nameAr: 'المشاريع', path: '/projects' },
-  { num: '05', nameEn: 'Talk', nameAr: 'تواصل', path: '/contact' },
-  { num: '06', nameEn: 'Download CV', nameAr: 'تحميل السيرة الذاتية (CV)', path: '/cv', isDownload: true },
+  { num: '02', nameEn: 'Projects', nameAr: 'المشاريع', path: '/projects' },
 ];
 
 export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = ({
@@ -37,6 +34,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
 }) => {
   const isAr = language === 'ar';
   const navigate = useNavigate();
+  const location = useLocation();
 
   const initialIndex = MENU_ITEMS.findIndex(m => m.path === activePath);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(
@@ -136,15 +134,15 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2.5 sm:gap-3.5">
                 {/* Language Selector Inside Menu */}
                 {onLanguageToggle && (
-                  <div className="flex items-center h-[32px] rounded-[16px] bg-[#dcdbd3] p-[2px] text-xs">
+                  <div className="flex items-center h-[32px] rounded-none bg-[#dcdbd3] p-[2px] text-xs">
                     <button
                       onClick={() => onLanguageToggle('ar')}
-                      className={`h-[28px] px-2.5 rounded-[14px] font-cairo transition-all cursor-pointer ${
+                      className={`h-[28px] px-2.5 rounded-none font-cairo transition-colors cursor-pointer active:ring-1 active:ring-white ${
                         isAr
-                          ? 'bg-[#1b1820] text-[#f5f3f7] font-medium'
+                          ? 'bg-[#f05246] text-white font-bold'
                           : 'text-[#595963] hover:text-[#161619]'
                       }`}
                     >
@@ -152,9 +150,9 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                     </button>
                     <button
                       onClick={() => onLanguageToggle('en')}
-                      className={`h-[28px] px-2 rounded-[14px] font-mono transition-all cursor-pointer ${
+                      className={`h-[28px] px-2 rounded-none font-mono transition-colors cursor-pointer active:ring-1 active:ring-white ${
                         !isAr
-                          ? 'bg-[#1b1820] text-[#f5f3f7] font-medium'
+                          ? 'bg-[#f05246] text-white font-bold'
                           : 'text-[#595963] hover:text-[#161619]'
                       }`}
                     >
@@ -168,13 +166,13 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                     isAr ? 'font-cairo' : 'font-mono'
                   } text-[#55554f] text-[12px] sm:text-[13px]`}
                 >
-                  {isAr ? 'فهرس الموقع / 05' : 'SITE INDEX / 05'}
+                  {isAr ? 'فهرس الموقع / 03' : 'SITE INDEX / 03'}
                 </div>
 
                 {/* Mobile close button */}
                 <button
                   onClick={onClose}
-                  className="lg:hidden bg-[#141117] text-white px-3 py-1.5 rounded-full text-xs font-mono flex items-center gap-1.5 cursor-pointer"
+                  className="lg:hidden rounded-none bg-[#111114] text-white px-3 py-1.5 text-xs font-mono flex items-center gap-1.5 border border-transparent active:border-white active:ring-2 active:ring-white cursor-pointer"
                   aria-label="Close menu"
                 >
                   <span className={isAr ? 'font-cairo' : 'font-sans'}>
@@ -211,17 +209,17 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                   onMouseEnter={() => setHoveredIdx(index)}
                   onMouseLeave={() => setHoveredIdx(null)}
                   onClick={() => handleItemClick(item)}
-                  className={`flex-1 min-h-[34px] max-h-[60px] xl:max-h-[68px] rounded-[3px] px-3 sm:px-5 flex items-center justify-between cursor-pointer transition-all duration-150 ${
+                  className={`flex-1 min-h-[34px] max-h-[60px] xl:max-h-[68px] rounded-none border border-transparent px-3 sm:px-5 flex items-center justify-between cursor-pointer shadow-none transition-colors duration-150 active:border-white active:ring-2 active:ring-white ${
                     isActive || isHovered
-                      ? 'bg-[#1a171d] shadow-md'
-                      : 'bg-transparent hover:bg-[#1a171d]/90'
+                      ? 'bg-[#161619]'
+                      : 'bg-transparent hover:bg-[#161619]/90'
                   }`}
                 >
                   {/* Number & Title */}
                   <div className="flex items-center gap-4 sm:gap-8 xl:gap-12 min-w-0">
                     <span
                       className={`font-mono text-[11px] sm:text-[12px] xl:text-[13px] w-5 sm:w-6 flex-shrink-0 transition-colors ${
-                        isActive || isHovered ? 'text-[#c9b2de]' : 'text-[#62625b]'
+                        isActive || isHovered ? 'text-white/80' : 'text-[#62625b]'
                       }`}
                     >
                       {item.num}
@@ -231,7 +229,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                         isActive || isHovered
                           ? `${
                               isAr ? 'font-cairo font-bold' : 'font-dot'
-                            } text-[#e9e6ef] text-[clamp(18px,2.8vh,36px)] xl:text-[clamp(22px,3.4vh,44px)] tracking-normal`
+                            } text-white text-[clamp(18px,2.8vh,36px)] xl:text-[clamp(22px,3.4vh,44px)] tracking-normal`
                           : `${
                               isAr ? 'font-cairo font-medium' : 'font-sans font-normal'
                             } text-[#161619] text-[clamp(18px,2.8vh,36px)] xl:text-[clamp(22px,3.4vh,44px)] tracking-[-1px] xl:tracking-[-1.5px]`
@@ -263,7 +261,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                 isAr ? 'font-cairo' : 'font-mono'
               } text-[#55554f] text-[11px] sm:text-[12px] xl:text-[13px]`}
             >
-              {isAr ? '٠٥ صفحات. رؤية واحدة.' : '05 PAGES. ONE VISION.'}
+              {isAr ? '02 صفحات. رؤية واحدة.' : '02 PAGES. ONE VISION.'}
             </p>
           </div>
         </div>
@@ -272,13 +270,13 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
         {/* CONTACT & IDENTITY PANEL                                  */}
         {/* ========================================================= */}
         <div
-          className="w-full lg:w-[35%] xl:w-[480px] bg-[#141117] text-[#f1f1ef] h-full flex flex-col justify-between p-4 sm:p-6 lg:p-7 xl:p-9 overflow-hidden flex-shrink-0"
+          className="w-full lg:w-[35%] xl:w-[480px] bg-[#111114] text-[#f1f1ef] h-full flex flex-col justify-between p-4 sm:p-6 lg:p-7 xl:p-9 overflow-hidden flex-shrink-0"
         >
           {/* Top Close Button (Desktop) */}
           <div className="flex-shrink-0 flex justify-end pb-1 sm:pb-2">
             <button
               onClick={onClose}
-              className="bg-[#e8e7e0] hover:bg-white transition-colors h-[46px] sm:h-[50px] rounded-full pl-5 pr-1.5 py-1 flex items-center justify-between gap-3 cursor-pointer group shadow-lg"
+              className="bg-[#e8e7e0] hover:bg-white transition-colors h-[46px] sm:h-[50px] rounded-none pl-5 pr-1.5 py-1 flex items-center justify-between gap-3 cursor-pointer group border border-transparent active:border-white active:ring-2 active:ring-white shadow-none"
               aria-label="Close menu"
             >
               <span
@@ -289,7 +287,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
                 {isAr ? 'إغلاق' : 'CLOSE'}
               </span>
               <div
-                className="bg-[#f05246] group-hover:bg-[#ff6457] rounded-full size-[34px] sm:size-[38px] flex items-center justify-center transition-colors flex-shrink-0"
+                className="bg-[#f05246] group-hover:bg-[#ff6457] rounded-none size-[34px] sm:size-[38px] flex items-center justify-center transition-colors flex-shrink-0"
               >
                 <svg
                   width="14"
@@ -311,7 +309,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
             <p
               className={`${
                 isAr ? 'font-cairo' : 'font-mono'
-              } text-[#bba8cb] text-[11px] sm:text-[12px] xl:text-[13px] mb-1 sm:mb-2`}
+              } text-white/75 text-[11px] sm:text-[12px] xl:text-[13px] mb-1 sm:mb-2`}
             >
               {isAr ? 'لديك فكرة في ذهنك؟' : 'HAVE AN IDEA IN MIND?'}
             </p>
@@ -319,7 +317,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
             <div
               className={`${
                 isAr ? 'font-cairo font-bold' : 'font-dot'
-              } text-[#cfb7e3] text-[clamp(26px,4.2vh,48px)] xl:text-[clamp(30px,5vh,56px)] leading-[1.1] mb-2 sm:mb-4 select-none`}
+              } text-white text-[clamp(26px,4.2vh,48px)] xl:text-[clamp(30px,5vh,56px)] leading-[1.1] mb-2 sm:mb-4 select-none`}
             >
               <p>{isAr ? 'لنبنِ' : 'LET’S'}</p>
               <p>{isAr ? 'معاً' : 'BUILD'}</p>
@@ -329,10 +327,14 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
 
             <button
               onClick={() => {
-                navigate('/contact');
                 onClose();
+                if (location.pathname === '/') {
+                  smoothScrollToSectionId('contact');
+                } else {
+                  navigate('/', { state: { scrollTo: 'contact' } });
+                }
               }}
-              className="w-full bg-[#f05246] hover:bg-[#ff6457] h-[48px] sm:h-[54px] rounded-full px-6 flex items-center justify-between text-[#161619] font-medium text-[14px] sm:text-[15px] cursor-pointer transition-all group shadow-md"
+              className="w-full rounded-none bg-[#f05246] hover:bg-[#dc4438] h-[48px] sm:h-[54px] px-6 flex items-center justify-between text-white font-medium text-[14px] sm:text-[15px] cursor-pointer border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors group"
             >
               <span className={isAr ? 'font-cairo font-bold' : 'font-sans'}>
                 {isAr ? 'لنبدأ مشروعاً' : 'START A PROJECT'}
@@ -348,7 +350,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
             <p
               className={`${
                 isAr ? 'font-cairo' : 'font-mono'
-              } text-[#bba8cb] text-[10px] sm:text-[11px] uppercase tracking-wider`}
+              } text-white/75 text-[10px] sm:text-[11px] uppercase tracking-wider`}
             >
               {isAr ? 'روابط أخرى' : 'OTHER LINKS'}
             </p>
@@ -372,7 +374,7 @@ export const NavigationEditorialMenu: React.FC<NavigationEditorialMenuProps> = (
             <p
               className={`${
                 isAr ? 'font-cairo' : 'font-mono'
-              } text-[#bba8cb] text-[10px] sm:text-[11px] pt-1 tracking-wider`}
+              } text-white/75 text-[10px] sm:text-[11px] pt-1 tracking-wider`}
             >
               {isAr ? 'التصميم والتطوير' : 'DESIGN & ENGINEERING'}
             </p>

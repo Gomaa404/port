@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { SiteFooter } from '../SiteFooter';
+import { SubpageHeroHeader } from '../components/SectionHeading';
 
 interface CatalogPageProps {
   theme?: 'light' | 'dark';
@@ -28,8 +29,8 @@ const CATALOG_ITEMS: CatalogObject[] = [
     titleEn: 'Portfolio System',
     categoryAr: 'موقع / قالب',
     categoryEn: 'SITE / FRAMEWORK',
-    previewBg: 'bg-[#25202e]',
-    textColor: 'text-[#e3d7f0]',
+    previewBg: 'bg-[#141417]',
+    textColor: 'text-white',
     previewContent: (
       <div className="flex flex-col justify-between h-full p-6">
         <p className="font-mono text-xs opacity-80">AG / OBJECT 001</p>
@@ -96,8 +97,8 @@ const CATALOG_ITEMS: CatalogObject[] = [
     titleEn: 'Type Specimen',
     categoryAr: 'خطوط / مورد',
     categoryEn: 'FONTS / RESOURCE',
-    previewBg: 'bg-[#373143]',
-    textColor: 'text-[#f0dbff]',
+    previewBg: 'bg-[#1c1c20]',
+    textColor: 'text-white',
     previewContent: (
       <div className="flex flex-col justify-between h-full p-6">
         <p className="font-mono text-xs opacity-80">AG / OBJECT 004</p>
@@ -172,7 +173,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       transition={{ duration: 0.25 }}
       dir={isAr ? 'rtl' : 'ltr'}
       className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
       data-node-id="20:417"
       data-name="06 · Catalog · ar · night · /catalog"
@@ -182,97 +183,58 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         {/* ========================================================= */}
         {/* 02 Hero                                                   */}
         {/* ========================================================= */}
-        <section
-          className="relative w-full px-6 sm:px-10 lg:px-14 pt-24 sm:pt-28 pb-16 lg:pb-20 overflow-hidden"
-          data-node-id="20:443"
-          data-name="02 Hero"
-        >
-          <div className="flex items-center justify-between pb-2 mb-6">
-            <p
-              className={`${
-                isAr ? 'font-cairo' : 'font-mono'
-              } text-[13px] sm:text-[15px] uppercase tracking-wider text-[#f05246]`}
-              data-node-id="20:444"
-            >
-              {isAr ? '٠٦ / الكتالوج' : '06 / CATALOG'}
-            </p>
-
-            <button
-              onClick={() => navigate('/')}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-full border border-current/20 hover:border-[#f05246] hover:text-[#f05246] transition-colors cursor-pointer text-xs sm:text-sm font-mono"
-            >
-              <span>{isAr ? 'الرئيسية' : 'Back Home'}</span>
-              <span>{isAr ? '↖' : '↗'}</span>
-            </button>
-          </div>
-
-          <div className="flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-14">
-            <h1
-              className={`${
-                isAr ? 'font-cairo font-medium' : 'font-sans font-medium'
-              } text-5xl sm:text-7xl lg:text-[69px] leading-[1.15] select-none`}
-            >
-              <span>{isAr ? 'أدوات' : 'DIGITAL'}</span>
-              <br />
-              <span className="text-[#f36b60] relative inline-block">
-                {isAr ? 'رقمية' : 'OBJECTS'}
-                <span className="block h-[2.5px] w-24 bg-gradient-to-r from-[#f05246] to-transparent rounded-full mt-2" />
-              </span>
-            </h1>
-
-            <p
-              className={`max-w-[480px] text-lg sm:text-xl lg:text-[19px] leading-relaxed pt-2 ${
-                isDark ? 'text-[#b1b1ac]' : 'text-[#595963]'
-              }`}
-              data-node-id="20:447"
-            >
-              {isAr
-                ? 'مجموعة من الأدوات والقوالب والأفكار القابلة لإعادة الاستخدام، صُنعت للتفاصيل التي تهم.'
-                : 'A curated set of reusable frameworks, templates, and digital assets made for details that matter.'}
-            </p>
-          </div>
-        </section>
+        <SubpageHeroHeader
+          eyebrow={isAr ? '06 / الكتالوج' : '06 / CATALOG'}
+          backLabel={isAr ? 'الرئيسية' : 'Back Home'}
+          onBack={() => navigate('/')}
+          titleLine1={isAr ? 'أدوات' : 'DIGITAL'}
+          titleHighlight={isAr ? 'رقمية' : 'OBJECTS'}
+          subtitle={
+            isAr
+              ? 'مجموعة من الأدوات والقوالب والأفكار القابلة لإعادة الاستخدام، صُنعت للتفاصيل التي تهم.'
+              : 'A curated set of reusable frameworks, templates, and digital assets made for details that matter.'
+          }
+          isDark={isDark}
+          isAr={isAr}
+        />
 
         {/* ========================================================= */}
         {/* 03 Resource Grid                                          */}
         {/* ========================================================= */}
         <section
-          className="w-full px-6 sm:px-10 lg:px-14 py-14 lg:py-20"
+          className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 py-12 lg:py-20"
           data-node-id="20:448"
           data-name="03 Resource grid"
         >
-          {/* Tabs */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-8 pb-8 text-sm sm:text-base font-mono">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`transition-colors cursor-pointer ${
-                activeTab === 'all'
-                  ? 'text-[#f36b60] font-bold underline underline-offset-8'
-                  : 'text-[#b1b1ac] hover:text-white'
-              }`}
-            >
-              {isAr ? 'كل الأدوات [٠٦]' : 'ALL OBJECTS [06]'}
-            </button>
-            <button
-              onClick={() => setActiveTab('templates')}
-              className={`transition-colors cursor-pointer ${
-                activeTab === 'templates'
-                  ? 'text-[#f36b60] font-bold underline underline-offset-8'
-                  : 'text-[#b1b1ac] hover:text-white'
-              }`}
-            >
-              {isAr ? 'قوالب' : 'TEMPLATES'}
-            </button>
-            <button
-              onClick={() => setActiveTab('tools')}
-              className={`transition-colors cursor-pointer ${
-                activeTab === 'tools'
-                  ? 'text-[#f36b60] font-bold underline underline-offset-8'
-                  : 'text-[#b1b1ac] hover:text-white'
-              }`}
-            >
-              {isAr ? 'أدوات' : 'TOOLS'}
-            </button>
+          {/* Unified Filter Tabs */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pb-8 text-xs sm:text-sm font-mono">
+            {(
+              [
+                { id: 'all', labelAr: 'كل الأدوات [06]', labelEn: 'ALL OBJECTS [06]' },
+                { id: 'templates', labelAr: 'قوالب', labelEn: 'TEMPLATES' },
+                { id: 'tools', labelAr: 'أدوات', labelEn: 'TOOLS' },
+              ] as const
+            ).map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-none border border-transparent transition-colors cursor-pointer active:border-white active:ring-2 active:ring-white ${
+                    isAr ? 'font-cairo' : 'font-mono'
+                  } ${
+                    active
+                      ? 'bg-[#f05246] text-white font-bold'
+                      : isDark
+                      ? 'bg-[#121217] text-[#b8b8b2] hover:bg-[#191922] hover:text-white'
+                      : 'bg-[#f2e9d6] text-[#4e4a42] hover:bg-[#ebe0c8] hover:text-[#161619]'
+                  }`}
+                >
+                  {isAr ? tab.labelAr : tab.labelEn}
+                </button>
+              );
+            })}
           </div>
 
           {/* Cards 3-column Grid */}
@@ -280,15 +242,15 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             {CATALOG_ITEMS.map((item) => (
               <div
                 key={item.id}
-                className={`group rounded-2xl overflow-hidden border flex flex-col justify-between transition-all duration-300 hover:shadow-2xl cursor-pointer ${
+                className={`group rounded-none border-0 overflow-hidden flex flex-col justify-between transition-colors duration-200 cursor-pointer ${
                   isDark
-                    ? 'bg-[#141418] border-white/5 hover:border-[#f36b60]/50'
-                    : 'bg-[#ffffff] border-black/5 hover:border-[#f36b60]/50'
+                    ? 'bg-[#121217] hover:bg-[#191922]'
+                    : 'bg-[#f2e9d6] hover:bg-[#ebe0c8]'
                 }`}
               >
                 {/* Object Preview Canvas */}
                 <div
-                  className={`h-[280px] w-full rounded-t-xl overflow-hidden ${item.previewBg} ${item.textColor} transition-transform duration-500 group-hover:scale-[1.02]`}
+                  className={`h-[280px] w-full rounded-none overflow-hidden ${item.previewBg} ${item.textColor} transition-transform duration-500 group-hover:scale-[1.02]`}
                 >
                   {item.previewContent}
                 </div>

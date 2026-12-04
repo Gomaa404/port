@@ -9,6 +9,7 @@ interface ScrollExpandedImageProps {
   role?: string;
   title?: string;
   bio?: string;
+  eyebrow?: string;
   isAr?: boolean;
   isDark?: boolean;
   onContact?: () => void;
@@ -21,6 +22,7 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
   role = 'مطور واجهات أمامية وتطبيقات ويب',
   title = 'شغف بتحويل الأكواد إلى تجارب مستخدم حقيقية وملموسة.',
   bio = 'أركز على أحدث أدوات ومكتبات الويب مثل React، TypeScript، و Next.js مع الاهتمام بالأداء العالي وتجربة المستخدم السريعة وتطوير أنظمة Enterprise عالية الكفاءة.',
+  eyebrow,
   isAr = true,
   isDark = true,
   onContact,
@@ -63,10 +65,10 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
           scale,
           borderRadius,
         }}
-        className={`relative overflow-hidden border shadow-2xl transition-all duration-300 min-h-[540px] sm:min-h-[580px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-10 lg:p-12 ${
+        className={`relative overflow-hidden border transition-colors duration-300 min-h-[540px] sm:min-h-[580px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-10 lg:p-12 ${
           isDark
-            ? 'bg-[#09090d] border-[#f05246]/30 shadow-[0_20px_60px_rgba(0,0,0,0.85)]'
-            : 'bg-[#f6f5f0] border-[#f05246]/25 shadow-[0_20px_50px_rgba(0,0,0,0.08)]'
+            ? 'bg-[#0b0b0e] border-white/20'
+            : 'bg-[#f2e9d6] border-[#f05246]/25'
         }`}
       >
         {/* ================================================================= */}
@@ -103,8 +105,8 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
             <div
               className={`absolute inset-x-0 bottom-0 h-44 ${
                 isDark
-                  ? 'bg-gradient-to-t from-[#09090d] via-[#09090d]/80 to-transparent'
-                  : 'bg-gradient-to-t from-[#f6f5f0] via-[#f6f5f0]/80 to-transparent'
+                  ? 'bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/80 to-transparent'
+                  : 'bg-gradient-to-t from-[#f2e9d6] via-[#f2e9d6]/80 to-transparent'
               }`}
             />
 
@@ -112,8 +114,12 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
             <div
               className={`absolute inset-y-0 w-36 sm:w-48 ${
                 isAr
-                  ? 'right-0 bg-gradient-to-l from-[#09090d] via-[#09090d]/60 to-transparent'
-                  : 'left-0 bg-gradient-to-r from-[#09090d] via-[#09090d]/60 to-transparent'
+                  ? isDark
+                    ? 'right-0 bg-gradient-to-l from-[#0b0b0e] via-[#0b0b0e]/60 to-transparent'
+                    : 'right-0 bg-gradient-to-l from-[#f2e9d6] via-[#f2e9d6]/60 to-transparent'
+                  : isDark
+                    ? 'left-0 bg-gradient-to-r from-[#0b0b0e] via-[#0b0b0e]/60 to-transparent'
+                    : 'left-0 bg-gradient-to-r from-[#f2e9d6] via-[#f2e9d6]/60 to-transparent'
               }`}
             />
 
@@ -121,38 +127,30 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
             <div
               className={`absolute inset-x-0 top-0 h-20 ${
                 isDark
-                  ? 'bg-gradient-to-b from-[#09090d]/60 to-transparent'
-                  : 'bg-gradient-to-b from-[#f6f5f0]/60 to-transparent'
+                  ? 'bg-gradient-to-b from-[#0b0b0e]/60 to-transparent'
+                  : 'bg-gradient-to-b from-[#f2e9d6]/60 to-transparent'
               }`}
             />
           </motion.div>
         </div>
-
-        {/* Ambient Subtle Accent Glow behind card */}
-        {isDark && (
-          <>
-            <div className="absolute top-0 right-1/4 w-80 h-80 rounded-full bg-[#f05246]/10 blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-0 left-1/4 w-80 h-80 rounded-full bg-[#f05246]/8 blur-[100px] pointer-events-none" />
-          </>
-        )}
 
         {/* Top Header Tag */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 mb-6 sm:mb-8">
           <div className="flex items-center gap-2.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#f05246] animate-pulse" />
             <p className="font-mono text-[13px] sm:text-[14px] uppercase tracking-wider font-semibold text-[#f05246]">
-              {isAr ? '02 / الهوية وخلف الكواليس' : '02 / IDENTITY & BEHIND THE WORK'}
+              {eyebrow ?? (isAr ? '02 / الهوية وخلف الكواليس' : '02 / IDENTITY & BEHIND THE WORK')}
             </p>
           </div>
 
           <div
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[12px] font-mono ${
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-none text-[12px] font-mono ${
               isDark
-                ? 'bg-white/5 border-white/10 text-white/90'
-                : 'bg-black/5 border-black/10 text-black/90'
+                ? 'bg-[#121217] text-white'
+                : 'bg-[#f2e9d6] text-[#1c1a17]'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+            <span className={`w-2 h-2 rounded-full animate-ping ${isDark ? 'bg-emerald-400' : 'bg-emerald-600'}`} />
             <span>{isAr ? 'متاح للفرص والمشاريع الكبرى' : 'Open for High-Impact Roles'}</span>
           </div>
         </div>
@@ -168,7 +166,7 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
           }`}
         >
           {/* Identity Tag */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#f05246]/10 border border-[#f05246]/30 text-[#f05246] text-xs font-mono font-bold mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-none bg-[#f05246]/12 text-[#f05246] text-xs font-mono font-bold mb-4">
             <Code size={13} />
             <span>{name} • {role}</span>
           </div>
@@ -178,7 +176,7 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
             className={`${
               isAr ? 'font-cairo font-bold' : 'font-sans font-bold'
             } text-2xl sm:text-3xl lg:text-[36px] leading-[1.3] mb-5 ${
-              isDark ? 'text-white' : 'text-[#161619]'
+              isDark ? 'text-[#f1f1ef]' : 'text-[#161619]'
             }`}
           >
             {title}
@@ -188,8 +186,8 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
           <p
             className={`${
               isAr ? 'font-cairo' : 'font-sans'
-            } text-[15px] sm:text-[17px] leading-[1.75] mb-8 max-w-2xl opacity-90 ${
-              isDark ? 'text-[#d0d0cb]' : 'text-[#3d3d44]'
+            } text-[15px] sm:text-[17px] leading-[1.75] mb-8 max-w-2xl ${
+              isDark ? 'text-[#cecec9]' : 'text-[#3f3b35]'
             }`}
           >
             {bio}
@@ -198,30 +196,30 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
           {/* Feature Highlights Pills */}
           <div className="flex flex-wrap gap-2.5 sm:gap-3 mb-8">
             <div
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-medium ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-none text-xs sm:text-sm font-medium ${
                 isDark
-                  ? 'bg-black/60 backdrop-blur-sm border-white/10 text-white/90'
-                  : 'bg-white/80 backdrop-blur-sm border-black/10 text-black/90'
+                  ? 'bg-[#121217] text-white'
+                  : 'bg-[#f2e9d6] text-[#1c1a17]'
               }`}
             >
               <Zap size={14} className="text-[#f05246]" />
               <span>{isAr ? 'أداء سلس 60fps' : '60fps Fluid Motion'}</span>
             </div>
             <div
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-medium ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-none text-xs sm:text-sm font-medium ${
                 isDark
-                  ? 'bg-black/60 backdrop-blur-sm border-white/10 text-white/90'
-                  : 'bg-white/80 backdrop-blur-sm border-black/10 text-black/90'
+                  ? 'bg-[#121217] text-white'
+                  : 'bg-[#f2e9d6] text-[#1c1a17]'
               }`}
             >
-              <ShieldCheck size={14} className="text-[#f05246]" />
+              <ShieldCheck size={14} className={isDark ? 'text-white' : 'text-[#f05246]'} />
               <span>{isAr ? 'كود قياسي نظيف (Clean Code)' : 'Clean Architecture'}</span>
             </div>
             <div
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-medium ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-none text-xs sm:text-sm font-medium ${
                 isDark
-                  ? 'bg-black/60 backdrop-blur-sm border-white/10 text-white/90'
-                  : 'bg-white/80 backdrop-blur-sm border-black/10 text-black/90'
+                  ? 'bg-[#121217] text-white'
+                  : 'bg-[#f2e9d6] text-[#1c1a17]'
               }`}
             >
               <Sparkles size={14} className="text-[#f05246]" />
@@ -234,7 +232,7 @@ export const ScrollExpandedImage: React.FC<ScrollExpandedImageProps> = ({
             <div>
               <button
                 onClick={onContact}
-                className="group relative inline-flex items-center gap-2.5 bg-[#f05246] hover:bg-[#e04539] text-[#100a09] font-semibold text-[15px] h-[52px] px-8 rounded-xl transition-all duration-300 hover:shadow-[0_0_25px_rgba(240,82,70,0.4)] cursor-pointer"
+                className="group relative inline-flex items-center gap-2.5 rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-semibold text-[15px] h-[52px] px-8 border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors duration-200 cursor-pointer"
               >
                 <MessageSquare size={16} />
                 <span className={isAr ? 'font-cairo' : 'font-sans'}>

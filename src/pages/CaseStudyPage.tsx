@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SiteFooter } from '../SiteFooter';
 import { PROJECTS } from '../portfolioData';
+import { SubpageHeroHeader } from '../components/SectionHeading';
 
 interface CaseStudyPageProps {
   theme?: 'light' | 'dark';
@@ -39,7 +40,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
       transition={{ duration: 0.25 }}
       dir={isAr ? 'rtl' : 'ltr'}
       className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-[#08090b] text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
       data-node-id="20:203"
       data-name="05 · Case study · ar · night · /projects/form"
@@ -49,74 +50,32 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
         {/* ========================================================= */}
         {/* 02 Hero                                                   */}
         {/* ========================================================= */}
-        <section
-          className="relative w-full px-6 sm:px-10 lg:px-14 pt-24 sm:pt-28 pb-12 lg:pb-16 overflow-hidden"
-          data-node-id="20:229"
-          data-name="02 Hero"
-        >
-          <div className="flex items-center justify-between pb-2 mb-6">
-            <p
-              className={`${
-                isAr ? 'font-cairo' : 'font-mono'
-              } text-[13px] sm:text-[15px] uppercase tracking-wider text-[#f05246]`}
-              data-node-id="20:230"
-            >
-              {isAr ? '٠٥ / دراسة حالة' : '05 / CASE STUDY'}
-            </p>
-
-            <button
-              onClick={() => navigate('/projects')}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-full border border-current/20 hover:border-[#f05246] hover:text-[#f05246] transition-colors cursor-pointer text-xs sm:text-sm font-mono"
-            >
-              <span>{isAr ? 'كل المشاريع' : 'All Projects'}</span>
-              <span>{isAr ? '↖' : '↗'}</span>
-            </button>
-          </div>
-
-          <div className="flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-14">
-            <div>
-              <h1
-                className={`${
-                  isAr ? 'font-cairo font-bold' : 'font-sans font-bold'
-                } text-5xl sm:text-7xl lg:text-[80px] leading-[1.05] tracking-tight uppercase select-none`}
-                data-node-id="20:231"
-              >
-                <span>{currentProject.title}</span>
-                <span className="block h-[2.5px] w-24 bg-gradient-to-r from-[#f05246] to-transparent rounded-full mt-2" />
-              </h1>
-              <p
-                className={`${
-                  isAr ? 'font-cairo font-medium' : 'font-sans font-medium'
-                } text-2xl sm:text-3xl lg:text-[40px] text-[#f36b60] mt-3`}
-                data-node-id="20:232"
-              >
-                {isAr ? currentProject.desc : currentProject.descEn}
-              </p>
-            </div>
-
-            <p
-              className={`max-w-[440px] text-base sm:text-lg lg:text-[19px] leading-relaxed pt-2 ${
-                isDark ? 'text-[#b1b1ac]' : 'text-[#595963]'
-              }`}
-              data-node-id="20:233"
-            >
-              {isAr
-                ? 'استراتيجية برمجية وهوية وتجربة رقمية متكاملة، من الفكرة الأولى إلى أدق تفاصيل الواجهة.'
-                : 'Architecture, design system, and full implementation from the initial spark to polished deployment.'}
-            </p>
-          </div>
-        </section>
+        <SubpageHeroHeader
+          eyebrow={isAr ? '05 / دراسة حالة' : '05 / CASE STUDY'}
+          backLabel={isAr ? 'كل المشاريع' : 'All Projects'}
+          onBack={() => navigate('/projects')}
+          titleLine1={currentProject.title}
+          titleHighlight={isAr ? currentProject.desc : currentProject.descEn}
+          subtitle={
+            isAr
+              ? 'استراتيجية برمجية وهوية وتجربة رقمية متكاملة، من الفكرة الأولى إلى أدق تفاصيل الواجهة.'
+              : 'Architecture, design system, and full implementation from the initial spark to polished deployment.'
+          }
+          isDark={isDark}
+          isAr={isAr}
+          compactBottom
+        />
 
         {/* ========================================================= */}
         {/* 03 Case Study Core Details                                */}
         {/* ========================================================= */}
         <section
-          className="w-full px-6 sm:px-10 lg:px-14 py-14 lg:py-20"
+          className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 py-12 lg:py-20"
           data-node-id="20:234"
           data-name="03 Case study"
         >
           {/* Main Hero Banner / Image */}
-          <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-current/15 mb-14 shadow-2xl bg-black/60">
+          <div className="relative aspect-[16/9] w-full rounded-none overflow-hidden border-0 mb-14 bg-black/60">
             <img
               src={currentProject.image}
               alt={currentProject.title}
@@ -134,7 +93,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                       href={currentProject.demo}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-6 py-2.5 rounded-lg bg-[#f36b60] hover:bg-[#e0584d] text-[#170d0d] font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-bold text-xs sm:text-sm flex items-center gap-2 border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors cursor-pointer"
                     >
                       <span>{isAr ? 'معاينة حية' : 'Live Demo'}</span>
                       <ArrowUpRight size={16} />
@@ -146,7 +105,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                       href={currentProject.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-5 py-2.5 rounded-lg border border-white/30 hover:border-white text-white text-xs sm:text-sm font-mono transition-colors cursor-pointer"
+                      className="px-5 py-2.5 rounded-none border border-transparent bg-black/60 hover:bg-[#f05246] active:border-white active:ring-2 active:ring-white text-white text-xs sm:text-sm font-mono shadow-none transition-colors cursor-pointer"
                     >
                       GitHub Repo
                     </a>
@@ -207,9 +166,10 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 {isAr ? 'التقنيات المستخدمة' : 'TECH STACK'}
               </p>
               <div className="flex flex-wrap gap-2">
-                {(isAr && currentProject.tagsAr ? currentProject.tagsAr : currentProject.tags).map((tag) => (
+                {currentProject.tags.map((tag) => (
                   <span
                     key={tag}
+                    dir="ltr"
                     className="font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-current/15"
                   >
                     {tag}

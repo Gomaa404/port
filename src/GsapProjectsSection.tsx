@@ -1,9 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ArrowUpLeft } from 'lucide-react';
 import { SpotlightCard } from './motionUtils';
+import { ToolIconBadge } from './components/ToolIconBadge';
+import { BrushUnderline, SectionEyebrow } from './components/SectionHeading';
+import { smoothScrollToY } from './utils/smoothScroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,50 +42,88 @@ const PROJECTS_DATA: ProjectCardData[] = [
   {
     id: 'ecommerce',
     num: '01',
-    title: 'E-COMMERCE APP',
+    title: 'SHOPMART E-COMMERCE',
     categoryEn: 'STOREFRONT & FULL PLATFORM',
     categoryAr: 'متجر إلكتروني وتجربة شراء متكاملة',
-    descEn: 'Full-featured e-commerce storefront built with TypeScript and Next.js. Product catalog, cart, and clean checkout flow.',
-    descAr: 'متجر إلكتروني متكامل مبني بـ TypeScript و Next.js يتضمن تصفح المنتجات، سلة المشتريات، وتجربة دفع سريعة.',
-    year: '2025',
-    bgDark: 'bg-[#291e36]',
-    bgLight: 'bg-[#3b2c4e]',
-    accentDark: '#c9b4df',
-    accentLight: '#ebdff7',
-    tags: ['TYPESCRIPT', 'NEXT.JS', 'VERCEL'],
+    descEn: 'Full-featured e-commerce storefront built with TypeScript, Next.js & shadcn/ui. Product catalog, categories, cart & checkout.',
+    descAr: 'متجر إلكتروني متكامل مبني بـ TypeScript و Next.js يتضمن تصفح المنتجات والفئات وسلة المشتريات وتجربة الدفع.',
+    year: '2026',
+    bgDark: 'bg-[#141417]',
+    bgLight: 'bg-[#26262a]',
+    accentDark: '#ffffff',
+    accentLight: '#f1f1ef',
+    tags: ['TYPESCRIPT', 'NEXT.JS', 'SHADCN/UI'],
     tagsAr: ['تايب سكريبت', 'نيكست جي إس', 'فيرسل'],
     image: '/projects/ecommerce.webp',
     demo: 'https://e-commerce-gamma-pearl-64.vercel.app',
     github: 'https://github.com/Gomaa404/e-commerce',
   },
   {
-    id: 'linkedin-feed',
+    id: 'nouxer-social',
     num: '02',
-    title: 'LINKEDIN FEED',
-    categoryEn: 'SOCIAL FEED & INTERACTIONS',
-    categoryAr: 'خلاصة وتفاعل اجتماعي متجاوب',
-    descEn: 'A social feed UI inspired by LinkedIn — post creation, like/comment interactions, and a responsive layout.',
-    descAr: 'واجهة خلاصة اجتماعية تفاعلية مستوحاة من LinkedIn تتضمن نشر المحتوى والتفاعل والإعجاب بتصميم متجاوب.',
-    year: '2024',
+    title: 'NOUXER SOCIAL APP',
+    categoryEn: 'SOCIAL PLATFORM & FEED',
+    categoryAr: 'منصة تواصل اجتماعي متكاملة',
+    descEn: 'Modern social network rebuilt with React 19, Tailwind v4, TanStack Query & shadcn/ui — posts, comments, bookmarks & notifications.',
+    descAr: 'منصة تواصل اجتماعي محدّثة مبنية بـ React 19 و TanStack Query تتضمن النشر والتفاعل والإشعارات والمفضلة.',
+    year: '2026',
     bgDark: 'bg-[#152329]',
     bgLight: 'bg-[#1f343d]',
     accentDark: '#96e4fa',
     accentLight: '#c4f2fc',
-    tags: ['REACT', 'JAVASCRIPT', 'CSS'],
-    tagsAr: ['رياكت', 'جافا سكريبت', 'واجهات تفاعلية'],
+    tags: ['REACT 19', 'TAILWIND V4', 'TANSTACK'],
+    tagsAr: ['رياكت 19', 'تايلويند v4', 'منصة اجتماعية'],
     image: '/projects/linkedin-post.webp',
     demo: 'https://linked-post-seven.vercel.app',
     github: 'https://github.com/Gomaa404/linked-Post',
   },
   {
-    id: 'mealify',
+    id: 'daniels',
     num: '03',
-    title: 'MEALIFY',
+    title: 'DANIELS PORTFOLIO',
+    categoryEn: 'CREATIVE PORTFOLIO & SERVICES',
+    categoryAr: 'موقع أعمال وتصميم إبداعي متجاوب',
+    descEn: 'Creative UI/UX portfolio featuring glassmorphism navigation, interactive typing hero, service grid & filterable project gallery.',
+    descAr: 'موقع أعمال إبداعي يتميز بتأثيرات Glassmorphism وعرض الخدمات ومعرض المشاريع القابل للتصفية.',
+    year: '2026',
+    bgDark: 'bg-[#292216]',
+    bgLight: 'bg-[#3d3321]',
+    accentDark: '#e6c88a',
+    accentLight: '#f5dfb1',
+    tags: ['BOOTSTRAP 5', 'UI/UX', 'FILTERABLE'],
+    tagsAr: ['بوتستراب 5', 'تصميم واجهات', 'معرض أعمال'],
+    image: '/projects/daniels.webp',
+    demo: 'https://gomaa404.github.io/Daniels/',
+    github: 'https://github.com/Gomaa404/Daniels',
+  },
+  {
+    id: 'devfolio',
+    num: '04',
+    title: 'DEVFOLIO REDESIGN',
+    categoryEn: 'DARK GLASSMORPHISM PORTFOLIO',
+    categoryAr: 'إعادة تصميم بورتفوليو بالوضع الداكن',
+    descEn: 'Completely overhauled dark-theme portfolio redesign with frosted glass cards, typing animations & refined visual hierarchy.',
+    descAr: 'إعادة تصميم شاملة لـ DevFolio بثيم داكن عصري وبطاقات Glassmorphism وتجربة مستخدم محسّنة بالكامل.',
+    year: '2026',
+    bgDark: 'bg-[#0f1c26]',
+    bgLight: 'bg-[#182d3d]',
+    accentDark: '#7cd4fd',
+    accentLight: '#bae6fd',
+    tags: ['DARK UI', 'GLASSMORPHISM', 'CSS3'],
+    tagsAr: ['ثيم داكن', 'واجهات زجاجية', 'سي إس إس 3'],
+    image: '/projects/devfolio.webp',
+    demo: 'https://gomaa404.github.io/DevFolio/',
+    github: 'https://github.com/Gomaa404/DevFolio',
+  },
+  {
+    id: 'mealify',
+    num: '05',
+    title: 'MEALIFY RESTAURANT',
     categoryEn: 'RESTAURANT LANDING PAGE',
     categoryAr: 'صفحة هبوط مطعم تفاعلية',
-    descEn: 'Polished restaurant landing page built with pure HTML & CSS. Smooth sections, responsive grid and modern layout.',
+    descEn: 'Polished restaurant landing page built with pure HTML & CSS. Smooth sections, responsive grid and modern food showcase.',
     descAr: 'صفحة هبوط أنيقة لمطعم مبنية بـ HTML و CSS مع أقسام انسيابية وعرض جذاب لقوائم الطعام.',
-    year: '2024',
+    year: '2026',
     bgDark: 'bg-[#402914]',
     bgLight: 'bg-[#614022]',
     accentDark: '#fad096',
@@ -95,13 +136,13 @@ const PROJECTS_DATA: ProjectCardData[] = [
   },
   {
     id: 'cruds',
-    num: '04',
+    num: '06',
     title: 'CRUD DASHBOARD',
     categoryEn: 'DATA & LOCAL STATE APP',
     categoryAr: 'لوحة تحكم وإدارة بيانات',
     descEn: 'JavaScript CRUD application with full create, read, update, and delete operations and local persistence.',
     descAr: 'تطبيق إدارة بيانات مع دعم عمليات الإنشاء والقراءة والتعديل والحذف وإدارة الحالة المحلية.',
-    year: '2024',
+    year: '2025',
     bgDark: 'bg-[#1b1c22]',
     bgLight: 'bg-[#dad8d0]',
     accentDark: '#dcdce5',
@@ -114,17 +155,17 @@ const PROJECTS_DATA: ProjectCardData[] = [
   },
   {
     id: 'fokir',
-    num: '05',
-    title: 'FOKIR TEMPLATE',
-    categoryEn: 'PERSONAL PORTFOLIO',
+    num: '07',
+    title: 'FOKIR PORTFOLIO',
+    categoryEn: 'AGENCY & STUDIO PORTFOLIO',
     categoryAr: 'قالب معرض أعمال وسيرة ذاتية',
-    descEn: 'Responsive personal portfolio template built with CSS, HTML and Bootstrap showcasing projects and skills.',
-    descAr: 'قالب معرض أعمال وسيرة ذاتية متجاوب ومتقن يعرض المهارات والأعمال بطابع بصري احترافي.',
-    year: '2023',
-    bgDark: 'bg-[#261d33]',
-    bgLight: 'bg-[#382b4a]',
-    accentDark: '#d8bbf7',
-    accentLight: '#eedefa',
+    descEn: 'Responsive personal & agency portfolio built with CSS, HTML and Bootstrap showcasing services and works.',
+    descAr: 'قالب معرض أعمال وسيرة ذاتية متجاوب ومتقن يعرض الخدمات والأعمال بطابع بصري احترافي.',
+    year: '2026',
+    bgDark: 'bg-[#141417]',
+    bgLight: 'bg-[#26262a]',
+    accentDark: '#ffffff',
+    accentLight: '#f1f1ef',
     tags: ['BOOTSTRAP', 'HTML', 'CSS'],
     tagsAr: ['بوتستراب', 'واجهات ويب', 'سيرة ذاتية'],
     image: '/projects/fokir.webp',
@@ -132,33 +173,33 @@ const PROJECTS_DATA: ProjectCardData[] = [
     github: 'https://github.com/Gomaa404/fokir',
   },
   {
-    id: 'devfolio',
-    num: '06',
-    title: 'DEVFOLIO',
-    categoryEn: 'DEVELOPER SHOWCASE',
-    categoryAr: 'قالب مطور برمجيات متجاوب',
-    descEn: 'Developer-focused portfolio HTML template with sections for projects, skills, and contact.',
-    descAr: 'قالب محفظة أعمال مصمم للمطورين يتضمن أقساماً للمشاريع والمهارات ومعلومات التواصل.',
-    year: '2023',
-    bgDark: 'bg-[#14281e]',
-    bgLight: 'bg-[#1e3b2c]',
-    accentDark: '#9cf7c7',
-    accentLight: '#cefbe3',
-    tags: ['BOOTSTRAP', 'UI SYSTEM'],
-    tagsAr: ['بوتستراب', 'أنظمة الواجهات'],
-    image: '/projects/devfolio.webp',
-    demo: 'https://gomaa404.github.io/DevFolio/',
-    github: 'https://github.com/Gomaa404/DevFolio',
+    id: 'template-one',
+    num: '08',
+    title: 'LEON AGENCY',
+    categoryEn: 'LANDING PAGE ARCHITECTURE',
+    categoryAr: 'موقع وكالة رقمية متكامل',
+    descEn: 'Multi-section agency landing page built with semantic HTML5 and modern CSS — clean grid and pixel precision.',
+    descAr: 'قالب موقع وكالة متعدد الأقسام مبني بهيكل HTML دلالي و CSS عصرية بدقة بكسل متناهية.',
+    year: '2025',
+    bgDark: 'bg-[#141417]',
+    bgLight: 'bg-[#26262a]',
+    accentDark: '#ffffff',
+    accentLight: '#f1f1ef',
+    tags: ['HTML5', 'MODERN CSS'],
+    tagsAr: ['إتش تي إم إل', 'سي إس إس حديثة'],
+    image: '/projects/html-template.webp',
+    demo: 'https://gomaa404.github.io/HTML_And_CSS_Template_One-/',
+    github: 'https://github.com/Gomaa404/HTML_And_CSS_Template_One-',
   },
   {
     id: 'bookmark',
-    num: '07',
+    num: '09',
     title: 'BOOKMARK APP',
     categoryEn: 'UTILITY & WEB APP',
     categoryAr: 'مدير إشارات مرجعية للمتصفح',
     descEn: 'Browser-based bookmark manager with add, delete, and visit functionality using LocalStorage.',
     descAr: 'أداة حفظ وإدارة الإشارات المرجعية للمواقع مع الحفظ التلقائي في الذاكرة المحلية.',
-    year: '2023',
+    year: '2025',
     bgDark: 'bg-[#33171f]',
     bgLight: 'bg-[#4a222d]',
     accentDark: '#f79cb2',
@@ -168,25 +209,6 @@ const PROJECTS_DATA: ProjectCardData[] = [
     image: '/projects/bookmark.webp',
     demo: 'https://gomaa404.github.io/Bookmark-/',
     github: 'https://github.com/Gomaa404/Bookmark-',
-  },
-  {
-    id: 'template-one',
-    num: '08',
-    title: 'TEMPLATE ONE',
-    categoryEn: 'LANDING PAGE ARCHITECTURE',
-    categoryAr: 'قالب صفحة هبوط دلالي متكامل',
-    descEn: 'Multi-section landing page template built with semantic HTML and modern CSS — pixel-perfect.',
-    descAr: 'قالب موقع ويب متعدد الأقسام مبني بهيكل HTML دلالي و CSS عصرية وبدقة بكسل كاملة.',
-    year: '2023',
-    bgDark: 'bg-[#221b33]',
-    bgLight: 'bg-[#32284a]',
-    accentDark: '#c7b2f7',
-    accentLight: '#e4d8fb',
-    tags: ['HTML5', 'MODERN CSS'],
-    tagsAr: ['إتش تي إم إل', 'سي إس إس حديثة'],
-    image: '/projects/html-template.webp',
-    demo: 'https://gomaa404.github.io/HTML_And_CSS_Template_One-/',
-    github: 'https://github.com/Gomaa404/HTML_And_CSS_Template_One-',
   },
 ];
 
@@ -209,11 +231,26 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const progressFillRef = useRef<HTMLDivElement>(null);
-  const [, setScrollProgress] = useState(0);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
 
-  useEffect(() => {
+  const handleJumpToProject = (idx: number) => {
+    const st = scrollTriggerRef.current;
+    if (!st) return;
+    const total = PROJECTS_DATA.length;
+    const targetProgress =
+      total <= 1
+        ? 0
+        : idx === 0
+        ? 0
+        : idx === total - 1
+        ? 0.99
+        : (idx + 0.15) / total;
+    const targetY = st.start + (st.end - st.start) * targetProgress;
+    smoothScrollToY(targetY);
+  };
+
+  useLayoutEffect(() => {
     const container = containerRef.current;
     const track = trackRef.current;
     if (!container || !track) return;
@@ -240,14 +277,9 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
-          setScrollProgress(p);
 
           const idx = Math.min(PROJECTS_DATA.length - 1, Math.floor(p * PROJECTS_DATA.length));
           setActiveProjectIdx(idx);
-
-          if (progressFillRef.current) {
-            progressFillRef.current.style.width = `${Math.min(100, Math.max(0, p * 100))}%`;
-          }
 
           gsap.set(track, {
             x: targetTranslation * p,
@@ -255,8 +287,10 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
           });
         },
       });
+      scrollTriggerRef.current = st;
 
       return () => {
+        scrollTriggerRef.current = null;
         st.kill();
       };
     }, container);
@@ -270,58 +304,65 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       ctx.revert();
       window.removeEventListener('resize', handleResize);
     };
-  }, [isAr, isDark]);
+  }, [isAr]);
 
 
   return (
-    <section
-      id={sectionId}
-      ref={containerRef}
-      dir={isAr ? 'rtl' : 'ltr'}
-      className={`relative w-full h-screen overflow-hidden flex flex-col justify-between py-8 sm:py-10 select-none transition-colors duration-200 ${
-        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
-      }`}
-      data-node-id="gsap-horizontal-projects"
-    >
+    <div id={sectionId} className="relative w-full">
+      <section
+        ref={containerRef}
+        dir={isAr ? 'rtl' : 'ltr'}
+        className={`relative w-full h-[100dvh] sm:h-screen overflow-hidden flex flex-col justify-between pt-20 pb-6 sm:py-10 select-none transition-colors duration-200 ${
+          isDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#161619]'
+        }`}
+        data-node-id="gsap-horizontal-projects"
+      >
       {/* ------------------------------------------------------------------ */}
       {/* 1. SECTION TOP BAR: Header, Counter, & Interactive Direction Arrow */}
       {/* ------------------------------------------------------------------ */}
-      <div className="w-full px-6 sm:px-10 lg:px-14 shrink-0 flex items-center justify-between gap-4">
+      <div className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 shrink-0 flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#f05246] animate-pulse" />
-            <p
-              className={`${
-                isAr ? 'font-cairo' : 'font-mono'
-              } text-[13px] sm:text-[14px] uppercase tracking-wider ${
-                isDark ? 'text-[#adada8]' : 'text-[#595963]'
-              }`}
-            >
-              {isAr ? '٠٦ / أعمال مختارة' : '06 / SELECTED WORK'}
-            </p>
-          </div>
-          <div className="relative inline-block mt-1">
-            <h2
-              className={`${
-                isAr ? 'font-cairo font-bold' : 'font-sans'
-              } text-[22px] sm:text-[28px] leading-tight ${
-                isDark ? 'text-[#f1f1ef]' : 'text-[#161619]'
-              }`}
-            >
-              {isAr ? 'أعمال ومشاريع مختارة' : 'Selected Work'}
-            </h2>
-            <div className="h-[2px] w-2/3 bg-gradient-to-r from-[#f05246] to-transparent rounded-full mt-1" />
-          </div>
+          <SectionEyebrow
+            label={isAr ? '04 / أعمال مختارة' : '04 / SELECTED WORK'}
+            isDark={isDark}
+            isAr={isAr}
+            className="mb-2"
+          />
+          <h2
+            className={`${
+              isAr ? 'font-cairo font-black' : 'font-sans font-black'
+            } text-[24px] sm:text-[36px] lg:text-[42px] leading-[1.14] tracking-tight ${
+              isDark ? 'text-[#f1f1ef]' : 'text-[#161619]'
+            }`}
+          >
+            {isAr ? (
+              <>
+                أعمال ومشاريع{' '}
+                <span className="relative inline-block pb-1">
+                  <span className="relative z-10 text-[#f05246]">مختارة</span>
+                  <BrushUnderline />
+                </span>
+              </>
+            ) : (
+              <>
+                Selected{' '}
+                <span className="relative inline-block pb-1">
+                  <span className="relative z-10 text-[#f05246]">Work</span>
+                  <BrushUnderline />
+                </span>
+              </>
+            )}
+          </h2>
         </div>
 
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="flex items-center gap-2 font-mono text-[13px]">
             <span className="text-[#f05246] font-bold">
-              {isAr ? '٠' + (activeProjectIdx + 1) : '0' + (activeProjectIdx + 1)}
+              {String(activeProjectIdx + 1).padStart(2, '0')}
             </span>
             <span className={isDark ? 'text-white/30' : 'text-black/30'}>/</span>
-            <span className={isDark ? 'text-[#adada8]' : 'text-[#595963]'}>
-              {isAr ? '٠' + PROJECTS_DATA.length : '0' + PROJECTS_DATA.length}
+            <span className={isDark ? 'text-[#b8b8b2]' : 'text-[#4e4a42]'}>
+              {String(PROJECTS_DATA.length).padStart(2, '0')}
             </span>
           </div>
 
@@ -350,10 +391,10 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       {/* ------------------------------------------------------------------ */}
       {/* 2. GSAP HORIZONTAL MOVING TRACK                                    */}
       {/* ------------------------------------------------------------------ */}
-      <div className="relative w-full my-auto overflow-hidden py-3 sm:py-5">
+      <div className="relative w-full my-auto overflow-hidden py-3 sm:py-6">
         <div
           ref={trackRef}
-          className="flex items-center gap-6 sm:gap-8 px-6 sm:px-10 lg:px-14 will-change-transform"
+          className="flex items-center gap-4 sm:gap-8 px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 will-change-transform"
           style={{ width: 'max-content' }}
         >
           {PROJECTS_DATA.map((proj, idx) => {
@@ -361,28 +402,31 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
             return (
               <SpotlightCard
                 key={proj.id}
-                spotlightColor={isDark ? 'rgba(240, 82, 70, 0.28)' : 'transparent'}
-                className={`group cursor-pointer shrink-0 w-[84vw] sm:w-[520px] lg:w-[620px] h-[400px] sm:h-[450px] lg:h-[480px] rounded-2xl p-6 sm:p-7 flex flex-col justify-between border transition-all duration-300 ${
+                spotlightColor={isDark ? 'rgba(240, 82, 70, 0.12)' : 'transparent'}
+                className={`relative group cursor-pointer shrink-0 w-[86vw] sm:w-[580px] lg:w-[680px] h-auto min-h-[370px] sm:min-h-[495px] lg:min-h-[525px] rounded-none border p-4 sm:p-7 lg:p-8 flex flex-col justify-between transition-colors duration-200 overflow-hidden ${
                   isDark
-                    ? 'bg-[#0f0f14]'
-                    : 'bg-white shadow-sm'
-                } ${
-                  isCurrent
-                    ? isDark
-                      ? 'border-[#f05246] shadow-[0_0_35px_rgba(240,82,70,0.28)] scale-[1.01]'
-                      : 'border-[#f05246] shadow-md scale-[1.01]'
-                    : isDark
-                    ? 'border-white/10 hover:border-[#f05246]/70'
-                    : 'border-neutral-200 hover:border-neutral-400'
+                    ? isCurrent
+                      ? 'bg-[#141416] border-white/20 scale-[1.01]'
+                      : 'bg-[#0f0f11] border-white/[0.08] hover:bg-[#141416] hover:border-white/20'
+                    : isCurrent
+                    ? 'bg-[#fffdf8] border-[#161619]/20 scale-[1.01]'
+                    : 'bg-[#f6efe0] border-[#161619]/[0.08] hover:bg-[#fffdf8] hover:border-[#161619]/20'
                 }`}
               >
+                {/* Top Orange Active/Hover Accent Line */}
+                <div
+                  className={`absolute top-0 inset-x-0 h-[2px] bg-[#f05246] transition-opacity duration-200 ${
+                    isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                  }`}
+                />
+
                 {/* Top Card Row */}
                 <div className="flex items-center justify-between text-[12px] sm:text-[13px]">
                   <span
-                    className={`px-2.5 py-1 rounded font-bold font-mono ${
+                    className={`px-2.5 py-1 rounded-none font-bold font-mono ${
                       isDark
-                        ? 'bg-black/60 border border-[#f05246]/35 text-[#f05246]'
-                        : 'bg-[#f05246]/10 border border-[#f05246]/30 text-[#f05246]'
+                        ? 'bg-white/[0.06] text-[#f05246]'
+                        : 'bg-[#FAF4E6] text-[#d93f34]'
                     }`}
                   >
                     {proj.num}
@@ -392,32 +436,31 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
                       isAr
                         ? 'font-cairo font-medium text-[12px] sm:text-[13px]'
                         : 'font-mono text-[11px] sm:text-[12px] tracking-wider uppercase'
-                    } ${isDark ? 'text-white/90' : 'text-neutral-700'}`}
+                    } ${isDark ? 'text-[#e5e5e0]' : 'text-[#2c2823]'}`}
                   >
                     {isAr ? proj.categoryAr : proj.categoryEn}
                   </span>
-                  <span className={`font-mono ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>
+                  <span className={`font-mono ${isDark ? 'text-[#9e9e98]' : 'text-[#5c574e]'}`}>
                     {proj.year}
                   </span>
                 </div>
 
-                {/* Center Showcase: Screenshot in clean frame + stylized title */}
+                {/* Center Showcase: Screenshot in clean sharp frame */}
                 <div className="my-auto py-2">
                   <div
-                    className={`relative w-full aspect-[16/9] sm:aspect-[16/8.5] rounded-xl overflow-hidden border ${
-                      isDark
-                        ? 'border-[#f05246]/30 bg-black/60 shadow-inner'
-                        : 'border-neutral-200 bg-neutral-100 shadow-sm'
+                    className={`relative w-full aspect-[16/8] rounded-none overflow-hidden ${
+                      isDark ? 'bg-black/60' : 'bg-[#FAF4E6]'
                     } group/img`}
                   >
                     <img
                       src={proj.image}
                       alt={proj.title}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex items-end p-4">
-                      <h3 className="font-sans font-bold text-white text-[22px] sm:text-[26px] tracking-tight leading-tight drop-shadow-md">
+                      <h3 className="font-sans font-bold text-white text-[22px] sm:text-[26px] tracking-tight leading-tight">
                         {proj.title}
                       </h3>
                     </div>
@@ -425,46 +468,38 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
                 </div>
 
                 {/* Bottom Card Row: Description & Direct Working Buttons */}
-                <div className="pt-4 flex items-end justify-between gap-4">
-                  <div className="max-w-[420px]">
+                <div className="pt-3 sm:pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+                  <div className="flex-1 min-w-0">
                     <p
                       className={`${
                         isAr ? 'font-cairo' : 'font-sans'
                       } text-[13px] sm:text-[14px] leading-relaxed line-clamp-2 ${
-                        isDark ? 'text-[#adada8]' : 'text-neutral-600'
+                        isDark ? 'text-[#b8b8b2]' : 'text-[#4e4a42]'
                       }`}
                     >
                       {isAr ? proj.descAr : proj.descEn}
                     </p>
-                    <div className="flex flex-wrap gap-1.5 mt-2.5">
-                      {(isAr && proj.tagsAr ? proj.tagsAr : proj.tags).map((tag) => (
-                        <span
-                          key={tag}
-                          className={`text-[10px] px-2.5 py-0.5 rounded ${
-                            isAr ? 'font-cairo font-medium' : 'font-mono'
-                          } ${
-                            isDark
-                              ? 'bg-white/[0.05] text-white/90'
-                              : 'bg-black/[0.05] text-neutral-800'
-                          }`}
-                        >
-                          {tag}
-                        </span>
+                    <div
+                      dir={isAr ? 'rtl' : 'ltr'}
+                      className="flex flex-wrap items-center justify-start gap-1.5 sm:gap-2 mt-2.5 sm:mt-3"
+                    >
+                      {proj.tags.map((tag) => (
+                        <ToolIconBadge key={tag} name={tag} isDark={isDark} />
                       ))}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                     <a
                       href={proj.demo}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="h-10 px-4 rounded-full bg-[#f05246] hover:bg-[#d94237] text-white font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                      className="h-10 px-4 rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-semibold text-xs flex items-center gap-1.5 border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors cursor-pointer"
                       title={isAr ? 'معاينة حية للمشروع' : 'Live Demo'}
                     >
                       <span>{isAr ? 'معاينة' : 'Demo'}</span>
-                      <ArrowUpRight size={14} />
+                      {isAr ? <ArrowUpLeft size={14} /> : <ArrowUpRight size={14} />}
                     </a>
 
                     <a
@@ -472,10 +507,10 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`w-10 h-10 rounded-none border flex items-center justify-center shadow-none transition-colors cursor-pointer active:border-white active:ring-2 active:ring-white ${
                         isDark
-                          ? 'text-white bg-white/[0.06] hover:bg-[#f05246] hover:text-white'
-                          : 'text-neutral-800 bg-black/[0.06] hover:bg-[#f05246] hover:text-white'
+                          ? 'text-[#f1f1ef] bg-transparent border-white/20 hover:bg-[#f05246] hover:border-[#f05246] hover:text-white'
+                          : 'text-[#161619] bg-transparent border-[#161619]/20 hover:bg-[#f05246] hover:border-[#f05246] hover:text-white'
                       }`}
                       title={isAr ? 'مستودع الكود على جيت هب' : 'GitHub Repository'}
                     >
@@ -490,28 +525,50 @@ export const GsapProjectsSection: React.FC<GsapProjectsSectionProps> = ({
       </div>
 
       {/* ------------------------------------------------------------------ */}
-      {/* 3. SECTION BOTTOM SCRUBBER & STATUS TRACK                          */}
+      {/* 3. SECTION BOTTOM DOT PAGINATION INDICATOR                         */}
       {/* ------------------------------------------------------------------ */}
-      <div className="w-full px-6 sm:px-10 lg:px-14 shrink-0 flex items-center justify-between gap-6 text-[12px] sm:text-[13px] font-mono">
-        <div className={`flex items-center gap-2 ${isDark ? 'text-[#adada8]' : 'text-[#595963]'}`}>
-          <span className="w-2 h-2 rounded-full bg-[#f05246]" />
-          <span className={isAr ? 'font-cairo font-medium' : 'font-mono'}>
-            {isAr ? 'تجارب ويب ومشاريع رقمية' : 'Digital Experiences & Products'}
-          </span>
-        </div>
+      <div
+        className="w-full px-5 sm:px-10 md:px-[72px] lg:px-20 xl:px-24 shrink-0 flex items-center justify-center"
+        aria-label={isAr ? 'مؤشر المشاريع' : 'Projects pagination'}
+      >
+        <div
+          className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-full border transition-colors ${
+            isDark
+              ? 'bg-[#121217]/85 border-white/[0.08]'
+              : 'bg-[#f2e9d6]/85 border-[#161619]/[0.08]'
+          }`}
+        >
+          {PROJECTS_DATA.map((proj, idx) => {
+            const isActive = idx === activeProjectIdx;
+            const isPassed = idx < activeProjectIdx;
 
-        <div className={`flex-1 max-w-[280px] h-[3px] rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/10'}`}>
-          <div
-            ref={progressFillRef}
-            className="h-full bg-[#f05246] rounded-full transition-all duration-75"
-            style={{ width: '12%' }}
-          />
-        </div>
-
-        <div className={`hidden sm:block ${isDark ? 'text-[#adada8]' : 'text-[#595963]'}`}>
-          {isAr ? '٠٨ مشاريع حقيقية' : '08 REAL PROJECTS'}
+            return (
+              <button
+                key={proj.id}
+                type="button"
+                onClick={() => handleJumpToProject(idx)}
+                aria-label={`${proj.num} - ${proj.title}`}
+                aria-current={isActive ? 'step' : undefined}
+                title={`${proj.num} · ${proj.title}`}
+                className="p-0.5 cursor-pointer focus:outline-none group"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ease-out ${
+                    isActive
+                      ? 'w-7 bg-[#f05246] shadow-[0_0_10px_rgba(240,82,70,0.55)]'
+                      : isPassed
+                      ? 'w-2 bg-[#f05246]/45 group-hover:bg-[#f05246]/80'
+                      : isDark
+                      ? 'w-2 bg-white/25 group-hover:bg-white/55'
+                      : 'w-2 bg-[#161619]/20 group-hover:bg-[#161619]/45'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 };

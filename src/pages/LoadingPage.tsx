@@ -30,7 +30,7 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
     <div
       dir={isAr ? 'rtl' : 'ltr'}
       className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
     >
       <main className="flex-1 flex flex-col items-center justify-center px-6 pt-24 sm:pt-28 pb-16 max-w-4xl mx-auto w-full text-center">
@@ -65,7 +65,7 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
         </p>
 
         {/* Contained Loader Frame */}
-        <div className="w-full max-w-md rounded-2xl overflow-hidden border border-white/10 shadow-2xl mb-8 relative">
+        <div className="w-full max-w-md rounded-none overflow-hidden border-0 mb-8 relative">
           <LoadingScreen
             key={key}
             theme={theme}
@@ -83,7 +83,7 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleRestart}
-              className="group relative bg-[#f05246] hover:bg-[#e04539] text-[#100a09] font-medium text-[14px] sm:text-[15px] h-[48px] px-6 flex items-center justify-center gap-2 transition-all duration-200 hover:shadow-[0_0_24px_rgba(240,82,70,0.35)] cursor-pointer rounded-lg"
+              className="group relative rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-medium text-[14px] sm:text-[15px] h-[48px] px-6 flex items-center justify-center gap-2 border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors duration-200 cursor-pointer"
             >
               <RotateCcw size={15} />
               <span className={isAr ? 'font-cairo font-semibold' : 'font-sans tracking-wide'}>
@@ -97,10 +97,10 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate('/')}
-              className={`group relative border text-[14px] sm:text-[15px] h-[48px] px-6 flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer rounded-lg ${
+              className={`group relative rounded-none border border-transparent text-[14px] sm:text-[15px] h-[48px] px-6 flex items-center justify-center gap-2 shadow-none transition-colors duration-200 cursor-pointer active:border-white active:ring-2 active:ring-white ${
                 isDark
-                  ? 'border-[#3a3a3e] hover:border-[#f1f1ef] hover:bg-white/[0.04] text-[#f1f1ef]'
-                  : 'border-[#c4c3bb] hover:border-[#161619] hover:bg-black/[0.04] text-[#161619]'
+                  ? 'bg-[#121217] hover:bg-[#191922] text-[#f1f1ef]'
+                  : 'bg-[#f2e9d6] hover:bg-[#ebe0c8] text-[#161619]'
               }`}
             >
               <Home size={15} className="text-[#f05246]" />

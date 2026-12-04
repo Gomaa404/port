@@ -13,18 +13,14 @@ interface SiteHeaderProps {
 
 const ROUTE_LABELS_AR: Record<string, string> = {
   home: '01 / الرئيسية',
-  about: '02 / نبذة عني',
-  process: '03 / خطوات العمل',
-  projects: '04 / المشاريع',
-  contact: '05 / لنتحدث',
+  projects: '02 / المشاريع',
+  contact: '03 / لنتحدث',
 };
 
 const ROUTE_LABELS_EN: Record<string, string> = {
   home: '01 / HOME',
-  about: '02 / ABOUT',
-  process: '03 / PROCESS',
-  projects: '04 / PROJECTS',
-  contact: '05 / TALK',
+  projects: '02 / PROJECTS',
+  contact: '03 / TALK',
 };
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
@@ -49,8 +45,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
       dir={isAr ? 'rtl' : 'ltr'}
       className={`sticky top-0 w-full z-40 transition-colors duration-200 border-b ${
         isDark
-          ? 'bg-[#141117]/95 border-[#292929] text-[#f1f1ef]'
-          : 'bg-white border-neutral-200 text-[#111111]'
+          ? 'bg-[#0e0e11]/95 border-[#292929] text-[#f1f1ef]'
+          : 'bg-[#FAF4E6]/95 backdrop-blur-md border-[#e6dec9] text-[#111111]'
       }`}
       data-node-id="20:889"
       data-name="01 Site header"
@@ -106,8 +102,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         <div className="hidden md:flex items-center gap-3 lg:gap-4">
           {/* Language Selector */}
           <div
-            className={`flex items-center h-[36px] rounded-[18px] p-[3px] shadow-inner ${
-              isDark ? 'bg-[#1f1b24]' : 'bg-[#e9e7e1]'
+            className={`flex items-center h-[36px] rounded-none p-[3px] border ${
+              isDark ? 'bg-[#18181c] border-white/25' : 'bg-[#e9e7e1] border-[#d6ccb8]'
             }`}
             data-node-id="20:909"
             data-name="Language selector"
@@ -115,11 +111,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             {/* Arabic Option */}
             <button
               onClick={() => onLanguageToggle && onLanguageToggle('ar')}
-              className={`h-[30px] px-3 sm:px-3.5 rounded-[15px] font-cairo text-[12px] transition-all cursor-pointer ${
+              className={`h-[30px] px-3 sm:px-3.5 rounded-none font-cairo text-[12px] transition-colors cursor-pointer active:ring-1 active:ring-white ${
                 language === 'ar'
-                  ? isDark
-                    ? 'bg-[#e9e7e1] text-[#161619] font-medium shadow-sm'
-                    : 'bg-[#1b1820] text-[#f5f3f7] font-medium shadow-sm'
+                  ? 'bg-[#f05246] text-white font-bold'
                   : isDark
                   ? 'text-[#8e8e88] hover:text-white'
                   : 'text-[#595963] hover:text-[#161619]'
@@ -133,11 +127,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             {/* English Option */}
             <button
               onClick={() => onLanguageToggle && onLanguageToggle('en')}
-              className={`h-[30px] px-2.5 sm:px-3 rounded-[15px] font-mono text-[12px] transition-all cursor-pointer ${
+              className={`h-[30px] px-2.5 sm:px-3 rounded-none font-mono text-[12px] transition-colors cursor-pointer active:ring-1 active:ring-white ${
                 language === 'en'
-                  ? isDark
-                    ? 'bg-[#e9e7e1] text-[#161619] font-medium shadow-sm'
-                    : 'bg-[#1b1820] text-[#f5f3f7] font-medium shadow-sm'
+                  ? 'bg-[#f05246] text-white font-bold'
                   : isDark
                   ? 'text-[#8e8e88] hover:text-white'
                   : 'text-[#595963] hover:text-[#161619]'
@@ -152,7 +144,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           {/* Current Route Indicator Pill */}
           <div
             className={`flex items-center h-[46px] sm:h-[48px] rounded-[24px] px-5 sm:px-6 gap-2.5 shadow-inner transition-colors ${
-              isDark ? 'bg-[#1f1b24]' : 'bg-[#e9e7e1]'
+              isDark ? 'bg-[#18181c]' : 'bg-[#e9e7e1]'
             }`}
             data-node-id="20:894"
             data-name="Current route"
@@ -176,8 +168,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
           {/* Theme Selector (Light / Dark) */}
           <div
-            className={`hidden lg:flex items-center h-[36px] rounded-[18px] p-[3px] shadow-inner ${
-              isDark ? 'bg-[#1f1b24]' : 'bg-[#e9e7e1]'
+            className={`hidden lg:flex items-center h-[36px] rounded-none p-[3px] border ${
+              isDark ? 'bg-[#18181c] border-white/25' : 'bg-[#e9e7e1] border-[#d6ccb8]'
             }`}
             data-node-id="20:904"
             data-name="Theme selector"
@@ -185,11 +177,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             {/* Light Mode Option */}
             <button
               onClick={() => onThemeToggle && onThemeToggle('light')}
-              className={`h-[30px] px-3.5 rounded-[15px] ${
+              className={`h-[30px] px-3.5 rounded-none ${
                 isAr ? 'font-cairo' : 'font-mono'
-              } text-[12px] transition-all cursor-pointer ${
+              } text-[12px] transition-colors cursor-pointer active:ring-1 active:ring-white ${
                 !isDark
-                  ? 'bg-[#1b1820] text-[#f5f3f7] font-medium shadow-sm'
+                  ? 'bg-[#f05246] text-white font-bold'
                   : 'text-[#8e8e88] hover:text-white'
               }`}
               data-node-id="20:907"
@@ -201,11 +193,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             {/* Night Mode Option */}
             <button
               onClick={() => onThemeToggle && onThemeToggle('dark')}
-              className={`h-[30px] px-3.5 rounded-[15px] ${
+              className={`h-[30px] px-3.5 rounded-none ${
                 isAr ? 'font-cairo' : 'font-mono'
-              } text-[12px] transition-all cursor-pointer ${
+              } text-[12px] transition-colors cursor-pointer active:ring-1 active:ring-white ${
                 isDark
-                  ? 'bg-[#e9e7e1] text-[#161619] font-medium shadow-sm'
+                  ? 'bg-[#f05246] text-white font-bold'
                   : 'text-[#595963] hover:text-[#161619]'
               }`}
               data-node-id="20:905"
@@ -241,10 +233,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             </span>
           </button>
 
-          {/* Menu Trigger Pill */}
+          {/* Menu Trigger Button */}
           <button
             onClick={onOpenMenu}
-            className="h-[50px] sm:h-[56px] rounded-[28px] bg-[#1b1820] hover:bg-black text-[#f5f3f7] pl-2 sm:pl-2.5 pr-5 sm:pr-6 py-1.5 sm:py-2 flex items-center gap-3 sm:gap-4 cursor-pointer transition-all shadow-md group flex-shrink-0"
+            className="h-[50px] sm:h-[56px] rounded-none bg-[#161619] hover:bg-black text-white pl-2 sm:pl-2.5 pr-5 sm:pr-6 py-1.5 sm:py-2 flex items-center gap-3 sm:gap-4 cursor-pointer border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors group flex-shrink-0"
             data-node-id="20:899"
             data-name="Menu trigger"
             aria-label="Open menu"
@@ -252,14 +244,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <span
               className={`${
                 isAr ? 'font-cairo' : 'font-sans'
-              } text-[15px] sm:text-[17px] font-medium tracking-wide text-[#f5f3f7]`}
+              } text-[15px] sm:text-[17px] font-medium tracking-wide text-white`}
               data-node-id="20:900"
             >
               {isAr ? 'القائمة' : 'MENU'}
             </span>
 
             <div
-              className="bg-[#b62f25] group-hover:bg-[#cb362a] rounded-full size-[36px] sm:size-[40px] flex items-center justify-center transition-transform group-hover:scale-105"
+              className="bg-[#b62f25] group-hover:bg-[#cb362a] rounded-none size-[36px] sm:size-[40px] flex items-center justify-center transition-colors"
               data-node-id="20:901"
               data-name="Menu icon surface"
             >

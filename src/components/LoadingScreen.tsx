@@ -65,7 +65,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       className={`${
         fullscreen ? 'fixed inset-0 z-50' : 'relative w-full h-[400px]'
       } flex flex-col items-center justify-center select-none overflow-hidden transition-colors duration-300 ${
-        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
     >
       {/* Background Ambient Radial Glow */}

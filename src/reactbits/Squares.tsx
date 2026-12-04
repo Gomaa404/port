@@ -27,17 +27,21 @@ export const Squares: React.FC<SquaresProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId: number | null = null;
+    let isVisible = true;
+    let isPageActive = !document.hidden;
 
     const resizeCanvas = () => {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
     };
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
     const draw = () => {
+      if (!isVisible || !isPageActive) {
+        animationFrameId = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const startX = Math.floor(gridOffset.current.x / squareSize) * squareSize;
@@ -87,11 +91,42 @@ export const Squares: React.FC<SquaresProps> = ({
       animationFrameId = requestAnimationFrame(draw);
     };
 
-    draw();
+    const ensureRunning = () => {
+      if (isVisible && isPageActive && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(draw);
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) ensureRunning();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+
+    if (observer) observer.observe(canvas);
+
+    const onVisibilityChange = () => {
+      isPageActive = !document.hidden;
+      if (isPageActive) ensureRunning();
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    ensureRunning();
 
     return () => {
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
   }, [direction, speed, borderColor, hoverFillColor, squareSize]);
 
@@ -99,10 +134,10 @@ export const Squares: React.FC<SquaresProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    hoveredSquare.current = { x, y };
+    hoveredSquare.current = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    };
   };
 
   const handleMouseLeave = () => {

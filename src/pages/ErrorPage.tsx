@@ -47,7 +47,7 @@ export const ErrorPage: React.FC<ErrorPageProps> = ({
       transition={{ duration: 0.3 }}
       dir={isAr ? 'rtl' : 'ltr'}
       className={`min-h-screen flex flex-col justify-between transition-colors duration-200 ${
-        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-white text-[#111111]'
+        isDark ? 'bg-black text-[#f1f1ef]' : 'bg-[#FAF4E6] text-[#111111]'
       }`}
     >
       {/* Background Interactive Ambient Grid */}
@@ -109,10 +109,10 @@ export const ErrorPage: React.FC<ErrorPageProps> = ({
         <div className="w-full max-w-xl mb-10 text-left" dir="ltr">
           <SpotlightCard
             spotlightColor={isDark ? 'rgba(240, 82, 70, 0.18)' : 'rgba(240, 82, 70, 0.12)'}
-            className={`p-4 sm:p-5 rounded-xl border font-mono text-[11px] sm:text-[12px] leading-relaxed ${
+            className={`p-4 sm:p-5 rounded-none border-0 font-mono text-[11px] sm:text-[12px] leading-relaxed ${
               isDark
-                ? 'bg-[#121118]/90 border-white/10 text-[#a1a19c]'
-                : 'bg-white/85 border-[#e5e5e5] text-[#44444c]'
+                ? 'bg-[#121217] text-[#a1a19c]'
+                : 'bg-[#f2e9d6] text-[#44444c]'
             }`}
           >
             <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-current/10 text-[10px] text-[#f05246]">
@@ -155,7 +155,7 @@ export const ErrorPage: React.FC<ErrorPageProps> = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleRetry}
-              className="group relative bg-[#f05246] hover:bg-[#e04539] text-[#100a09] font-medium text-[14px] sm:text-[15px] h-[50px] px-7 flex items-center justify-center gap-2.5 transition-all duration-200 hover:shadow-[0_0_24px_rgba(240,82,70,0.35)] cursor-pointer rounded-lg"
+              className="group relative rounded-none bg-[#f05246] hover:bg-[#dc4438] text-white font-medium text-[14px] sm:text-[15px] h-[50px] px-7 flex items-center justify-center gap-2.5 border border-transparent active:border-white active:ring-2 active:ring-white shadow-none transition-colors duration-200 cursor-pointer"
             >
               <RotateCcw size={16} />
               <span className={isAr ? 'font-cairo font-semibold' : 'font-sans tracking-wide'}>
@@ -170,10 +170,10 @@ export const ErrorPage: React.FC<ErrorPageProps> = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleReturnHome}
-              className={`group relative border text-[14px] sm:text-[15px] h-[50px] px-6 flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer rounded-lg ${
+              className={`group relative rounded-none border border-transparent text-[14px] sm:text-[15px] h-[50px] px-6 flex items-center justify-center gap-2 shadow-none transition-colors duration-200 cursor-pointer active:border-white active:ring-2 active:ring-white ${
                 isDark
-                  ? 'border-[#3a3a3e] hover:border-[#f1f1ef] hover:bg-white/[0.04] text-[#f1f1ef]'
-                  : 'border-[#c4c3bb] hover:border-[#161619] hover:bg-black/[0.04] text-[#161619]'
+                  ? 'bg-[#121217] hover:bg-[#191922] text-[#f1f1ef]'
+                  : 'bg-[#f2e9d6] hover:bg-[#ebe0c8] text-[#161619]'
               }`}
             >
               <Home size={16} className="text-[#f05246]" />
