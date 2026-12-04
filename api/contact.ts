@@ -32,22 +32,16 @@ function escapeHtml(text: string): string {
 }
 
 function validateServerPayload(body: ContactApiPayload): string | null {
-  const name = (body.name || '').trim();
-  const email = (body.email || '').trim();
-  const phone = (body.phone || '').trim();
-  const message = (body.message || '').trim();
+  const hasAnyInput = [
+    body.name,
+    body.email,
+    body.phone,
+    body.company,
+    body.message,
+  ].some((value) => (value || '').trim().length > 0);
 
-  if (name.replace(/\s+/g, '').length < 2) {
-    return 'Valid name is required.';
-  }
-  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
-    return 'Valid email address is required.';
-  }
-  if (phone.replace(/\D/g, '').length < 7) {
-    return 'Valid phone number is required.';
-  }
-  if (message.split(/\s+/).filter(Boolean).length < 5) {
-    return 'Project brief must contain at least 5 words.';
+  if (!hasAnyInput) {
+    return 'At least one contact field or detail is required.';
   }
   return null;
 }
@@ -57,13 +51,16 @@ function buildNumberedHtml(body: ContactApiPayload, inquiryNo: string): string {
     .map((f, idx) => `${idx + 1}. ${escapeHtml(f)}`)
     .join('<br/>');
 
+  const cleanPhone = (body.phone || '').trim();
   const rows: Array<[string, string]> = [
     ['1. رقم الطلب (Inquiry #)', escapeHtml(inquiryNo)],
-    ['2. الاسم (Client Name)', escapeHtml((body.name || '').trim())],
-    ['3. البريد الإلكتروني (Email)', escapeHtml((body.email || '').trim())],
+    ['2. الاسم (Client Name)', escapeHtml((body.name || '').trim() || 'غير محدد')],
+    ['3. البريد الإلكتروني (Email)', escapeHtml((body.email || '').trim() || 'غير محدد')],
     [
       '4. الهاتف / واتساب (Phone)',
-      `${escapeHtml(body.phone || '')}${body.countryName ? ` (${escapeHtml(body.countryName)})` : ''}`,
+      cleanPhone
+        ? `${escapeHtml(cleanPhone)}${body.countryName ? ` (${escapeHtml(body.countryName)})` : ''}`
+        : 'غير محدد',
     ],
     [
       '5. الباقة المختارة (Selected Package)',
@@ -78,7 +75,7 @@ function buildNumberedHtml(body: ContactApiPayload, inquiryNo: string): string {
       '8. بيانات إضافية (Company & Timeline)',
       `الشركة: ${escapeHtml((body.company || '').trim() || 'غير محدد')} | التنفيذ: ${escapeHtml(body.timeline || 'حسب الباقة')}`,
     ],
-    ['9. تفاصيل المشروع (Project Brief)', escapeHtml((body.message || '').trim()).replace(/\n/g, '<br/>')],
+    ['9. تفاصيل المشروع (Project Brief)', escapeHtml((body.message || '').trim() || 'غير محدد').replace(/\n/g, '<br/>')],
     ['10. المصدر (Source)', escapeHtml(body.source || 'Portfolio Website')],
   ];
 
@@ -128,7 +125,15 @@ export async function POST(request: Request): Promise<Response> {
 
     const inquiryNo = body.inquiryNumber || `AG-${Date.now().toString().slice(-6)}`;
     const recipient = env.CONTACT_RECIPIENT_EMAIL || RECIPIENT_EMAIL;
-    const subject = `طلب ${inquiryNo} من ${(body.name || '').trim()} — باقة #${body.planNumber || '01'}: ${body.planTitleAr || ''} (${body.priceText || ''})`;
+    const cleanEmail = (body.email || '').trim();
+    const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+    const senderLabel =
+      (body.name || '').trim() ||
+      (body.company || '').trim() ||
+      (body.phone || '').trim() ||
+      cleanEmail ||
+      'عميل جديد';
+    const subject = `طلب ${inquiryNo} من ${senderLabel} — باقة #${body.planNumber || '01'}: ${body.planTitleAr || ''} (${body.priceText || ''})`;
 
     let deliveredByServer = false;
 
@@ -162,7 +167,7 @@ export async function POST(request: Request): Promise<Response> {
         body: JSON.stringify({
           from: env.CONTACT_FROM_EMAIL || 'Portfolio <onboarding@resend.dev>',
           to: [recipient],
-          reply_to: (body.email || '').trim(),
+          ...(hasValidEmail ? { reply_to: cleanEmail } : {}),
           subject,
           html: buildNumberedHtml(body, inquiryNo),
         }),
@@ -185,14 +190,14 @@ export async function POST(request: Request): Promise<Response> {
         body: JSON.stringify({
           access_key: web3FormsKey,
           subject,
-          from_name: (body.name || '').trim(),
-          replyto: (body.email || '').trim(),
+          from_name: senderLabel,
+          ...(hasValidEmail ? { replyto: cleanEmail } : {}),
           inquiryNumber: inquiryNo,
           package: `#${body.planNumber} - ${body.planTitleAr} (${body.priceText})`,
-          phone: body.phone,
-          company: body.company || 'غير محدد',
+          phone: (body.phone || '').trim() || 'غير محدد',
+          company: (body.company || '').trim() || 'غير محدد',
           timeline: body.timeline || 'حسب الباقة',
-          message: body.message,
+          message: (body.message || '').trim() || 'غير محدد',
         }),
       });
 

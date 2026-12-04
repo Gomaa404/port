@@ -39,7 +39,6 @@ import {
 } from './utils/preferences';
 
 const PRIMARY_CURRENCIES: CurrencyCode[] = ['SAR', 'EGP', 'USD'];
-const MIN_BRIEF_WORDS = 5;
 
 function getShortPlanPillLabel(plan: ServicePricingPlan, isAr: boolean): string {
   if (!isAr) {
@@ -482,119 +481,6 @@ function readSavedContactDraft(): ContactFormValues {
   }
 }
 
-function countWords(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function validateName(name: string, isAr: boolean): string | null {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    return isAr ? 'يرجى إدخال الاسم.' : 'Name is required.';
-  }
-  if (/[0-9٠-٩]/.test(trimmed) || !/^[\p{L}\s'-]+$/u.test(trimmed)) {
-    return isAr
-      ? 'الاسم يقبل حروفاً فقط بدون أي أرقام أو رموز.'
-      : 'Name must contain letters only without numbers or symbols.';
-  }
-  if (trimmed.replace(/\s+/g, '').length < 2) {
-    return isAr
-      ? 'يرجى كتابة اسم لا يقل عن حرفين.'
-      : 'Please enter at least 2 letters.';
-  }
-  return null;
-}
-
-function validateEmailAddress(email: string, isAr: boolean): string | null {
-  const trimmed = email.trim();
-  if (!trimmed) {
-    return isAr ? 'يرجى إدخال البريد الإلكتروني.' : 'Email address is required.';
-  }
-  const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-  const [localPart = '', domainPart = ''] = trimmed.split('@');
-  if (
-    !emailRegex.test(trimmed) ||
-    trimmed.includes('..') ||
-    localPart.startsWith('.') ||
-    localPart.endsWith('.') ||
-    domainPart.startsWith('.') ||
-    domainPart.startsWith('-') ||
-    domainPart.endsWith('-')
-  ) {
-    return isAr
-      ? 'يرجى إدخال بريد إلكتروني صحيح (مثال: name@domain.com).'
-      : 'Please enter a valid email address (e.g. name@domain.com).';
-  }
-  return null;
-}
-
-function validatePhoneForCountry(
-  rawValue: string,
-  rule: PhoneCountryRule,
-  isAr: boolean
-): { error: string | null; normalized: string } {
-  const raw = rawValue.trim();
-  if (!raw) {
-    return {
-      error: isAr ? 'يرجى إدخال رقم الهاتف.' : 'Phone number is required.',
-      normalized: '',
-    };
-  }
-
-  // Must contain digits only (plus optional spaces or dashes if typed manually)
-  const strippedFormatting = raw.replace(/[\s-]/g, '');
-  if (/[^0-9٠-٩]/.test(strippedFormatting)) {
-    return {
-      error: isAr
-        ? 'رقم الهاتف يجب أن يحتوي على أرقام فقط.'
-        : 'Phone number must contain digits only.',
-      normalized: raw,
-    };
-  }
-
-  const national = normalizeDigits(strippedFormatting);
-
-  const maxAllowed = rule.maxDigits ?? rule.digits;
-  const matchesPrefix = rule.prefixes.some((p) => national.startsWith(p));
-  if (!matchesPrefix) {
-    return {
-      error: isAr
-        ? `رقم ${rule.nameAr} يجب أن يبدأ بـ ${rule.prefixes.join(' أو ')}.`
-        : `${rule.nameEn} numbers must start with ${rule.prefixes.join(' or ')}.`,
-      normalized: `${rule.dialCode} ${national}`,
-    };
-  }
-
-  if (national.length < rule.digits || national.length > maxAllowed) {
-    const lengthLabel =
-      rule.digits === maxAllowed
-        ? `${rule.digits}`
-        : `${rule.digits}-${maxAllowed}`;
-    return {
-      error: isAr
-        ? `يجب أن يتكون الرقم من ${lengthLabel} أرقام بعد ${rule.dialCode}.`
-        : `Number must be ${lengthLabel} digits after ${rule.dialCode}.`,
-      normalized: `${rule.dialCode} ${national}`,
-    };
-  }
-
-  return { error: null, normalized: `${rule.dialCode} ${national}` };
-}
-
-function validateBrief(message: string, isAr: boolean): string | null {
-  const words = countWords(message);
-  if (words === 0) {
-    return isAr
-      ? 'يرجى كتابة نبذة مختصرة عن المشروع.'
-      : 'Please write a short project brief.';
-  }
-  if (words < MIN_BRIEF_WORDS) {
-    return isAr
-      ? `يرجى كتابة نبذة مختصرة لا تقل عن ${MIN_BRIEF_WORDS} كلمات.`
-      : `Please write a brief of at least ${MIN_BRIEF_WORDS} words.`;
-  }
-  return null;
-}
-
 interface HomeContactSectionProps {
   theme?: 'light' | 'dark';
   language?: 'ar' | 'en';
@@ -663,11 +549,7 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     watch,
     setValue,
     reset,
-    trigger,
-    formState: { errors, touchedFields, submitCount },
   } = useForm<ContactFormValues>({
-    mode: 'onTouched',
-    reValidateMode: 'onChange',
     defaultValues: readSavedContactDraft(),
   });
 
@@ -688,9 +570,6 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
 
   const watchedPhone = watch('phone') || '';
   const watchedTimeline = watch('timeline') || '';
-  const watchedMessage = watch('message') || '';
-  const briefWordCount = countWords(watchedMessage);
-  const submitAttempted = submitCount > 0;
 
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -806,39 +685,12 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     SOCIAL_LINKS.find((item) => item.name === 'LinkedIn')?.url ||
     'https://linkedin.com/in/gomaa404';
 
-  // Re-translate any active React Hook Form error messages when switching language
-  useEffect(() => {
-    const activeErrorFields = Object.keys(errors) as Array<
-      keyof ContactFormValues
-    >;
-    if (activeErrorFields.length > 0) {
-      void trigger(activeErrorFields);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAr, trigger]);
-
-  const showError = (field: keyof ContactFormValues) =>
-    Boolean(errors[field] && (touchedFields[field] || submitAttempted));
-
-  const nameField = register('name', {
-    validate: (val) => validateName(val, isAr) || true,
-  });
-
-  const emailField = register('email', {
-    validate: (val) => validateEmailAddress(val, isAr) || true,
-  });
-
-  const phoneField = register('phone', {
-    validate: (val) =>
-      validatePhoneForCountry(val, selectedCountry, isAr).error || true,
-  });
-
+  const nameField = register('name');
+  const emailField = register('email');
+  const phoneField = register('phone');
   const companyField = register('company');
   const timelineField = register('timeline');
-
-  const messageField = register('message', {
-    validate: (val) => validateBrief(val, isAr) || true,
-  });
+  const messageField = register('message');
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
@@ -846,51 +698,63 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
-  const maxPhoneDigits = selectedCountry.maxDigits ?? selectedCountry.digits;
-
   const handlePhoneChange = (raw: string) => {
     const cleanDigits = normalizeDigits(raw);
     const dialDigits = selectedCountry.dialCode.replace(/\D/g, '');
+    const expectedCountryLen = selectedCountry.maxDigits ?? selectedCountry.digits;
     let candidate = cleanDigits;
 
-    // Normalize pasted international (+20...) or 0-prefixed full local numbers cleanly
-    if (candidate.startsWith(dialDigits) && candidate.length > maxPhoneDigits) {
-      candidate = candidate.slice(dialDigits.length);
-    } else if (
-      candidate.startsWith('0') &&
-      candidate.length >= selectedCountry.digits + 1
+    // Strip repeated country dial code if pasted with +code / dial prefix
+    if (
+      dialDigits &&
+      candidate.startsWith(dialDigits) &&
+      candidate.length > expectedCountryLen
     ) {
-      candidate = candidate.slice(1);
+      candidate = candidate.slice(dialDigits.length);
     }
 
-    if (candidate.length > maxPhoneDigits) {
-      candidate = candidate.slice(0, maxPhoneDigits);
+    if (candidate.length > 16) {
+      candidate = candidate.slice(0, 16);
     }
 
     setValue('phone', candidate, {
-      shouldValidate: Boolean(touchedFields.phone || submitAttempted),
       shouldDirty: true,
     });
   };
 
   const onValidSubmit = async (data: ContactFormValues) => {
     setSubmitError(null);
+
+    const cleanName = data.name.trim();
+    const cleanEmail = data.email.trim();
+    const cleanPhoneDigits = normalizeDigits(data.phone);
+    const cleanCompany = data.company.trim();
+    const cleanMessage = data.message.trim();
+
+    if (
+      !cleanName &&
+      !cleanEmail &&
+      !cleanPhoneDigits &&
+      !cleanCompany &&
+      !cleanMessage
+    ) {
+      return;
+    }
+
     setSubmitting(true);
 
     const chosenTitle = activePlanTitle;
-    const phoneCheck = validatePhoneForCountry(
-      data.phone,
-      selectedCountry,
-      isAr
-    );
+    const formattedPhone = cleanPhoneDigits
+      ? `${selectedCountry.dialCode} ${cleanPhoneDigits}`
+      : data.phone.trim();
 
     const result = await sendContactEmail({
-      name: data.name.trim(),
-      email: data.email.trim(),
-      phone: phoneCheck.normalized,
+      name: cleanName,
+      email: cleanEmail,
+      phone: formattedPhone,
       countryName: isAr ? selectedCountry.nameAr : selectedCountry.nameEn,
       dialCode: selectedCountry.dialCode,
-      company: data.company.trim() || undefined,
+      company: cleanCompany || undefined,
       planId: activePlan.id,
       planNumber: activePlan.num,
       planTitleAr: activePlan.titleAr,
@@ -900,7 +764,7 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
       duration: isAr ? activePlan.durationAr : activePlan.durationEn,
       features: isAr ? activePlan.featuresAr : activePlan.featuresEn,
       timeline: data.timeline || undefined,
-      message: data.message.trim(),
+      message: cleanMessage,
       source: standalonePage
         ? 'Contact Page (/contact)'
         : 'Home Page (لنتحدث معاً)',
@@ -1764,29 +1628,18 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                           isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
                         }`}
                       >
-                        {isAr ? 'الاسم الكريم *' : 'Your Name *'}
+                        {isAr ? 'الاسم الكريم' : 'Your Name'}
                       </label>
                       <input
                         type="text"
-                        required
                         {...nameField}
                         placeholder={isAr ? 'مثال: أحمد محمد' : 'e.g. John Doe'}
-                        aria-invalid={showError('name')}
-                        className={`w-full h-11 px-4 text-sm border transition-colors outline-none ${
-                          showError('name')
-                            ? 'border-[#f05246]'
-                            : 'border-transparent focus:border-[#f05246]'
-                        } ${
+                        className={`w-full h-11 px-4 text-sm border border-transparent focus:border-[#f05246] transition-colors outline-none ${
                           isDark
                             ? 'bg-black/45 text-[#f1f1ef] placeholder:text-white/35'
                             : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                         }`}
                       />
-                      {showError('name') && (
-                        <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                          {errors.name?.message}
-                        </p>
-                      )}
                     </div>
 
                     {/* Email Field */}
@@ -1796,49 +1649,36 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                           isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
                         }`}
                       >
-                        {isAr ? 'البريد الإلكتروني *' : 'Your Email *'}
+                        {isAr ? 'البريد الإلكتروني' : 'Your Email'}
                       </label>
                       <input
                         type="email"
                         dir="ltr"
-                        required
                         {...emailField}
                         placeholder="name@company.com"
-                        aria-invalid={showError('email')}
-                        className={`w-full h-11 px-4 text-sm border font-mono transition-colors outline-none ${
-                          showError('email')
-                            ? 'border-[#f05246]'
-                            : 'border-transparent focus:border-[#f05246]'
-                        } ${
+                        className={`w-full h-11 px-4 text-sm border border-transparent focus:border-[#f05246] font-mono transition-colors outline-none ${
                           isDark
                             ? 'bg-black/45 text-[#f1f1ef] placeholder:text-white/35'
                             : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                         }`}
                       />
-                      {showError('email') && (
-                        <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                          {errors.email?.message}
-                        </p>
-                      )}
                     </div>
                   </div>
 
-                  {/* Styled Site-Native Country Dropdown + Placeholder-Only Phone Validation */}
+                  {/* Styled Site-Native Country Dropdown + Flexible Phone Input */}
                   <div>
                     <label
                       className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${
                         isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
                       }`}
                     >
-                      {isAr ? 'رقم الهاتف / الواتساب *' : 'Phone / WhatsApp *'}
+                      {isAr ? 'رقم الهاتف / الواتساب' : 'Phone / WhatsApp'}
                     </label>
 
                     <div
                       ref={countryPickerRef}
                       className={`relative flex items-stretch border transition-colors ${
-                        showError('phone')
-                          ? 'border-[#f05246]'
-                          : countryMenuOpen
+                        countryMenuOpen
                           ? 'border-[#f05246]'
                           : isDark
                           ? 'border-white/[0.08] focus-within:border-[#f05246]'
@@ -1876,13 +1716,12 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                         />
                       </button>
 
-                      {/* Phone Number Input with Dynamic Placeholder */}
+                      {/* Phone Number Input */}
                       <input
                         type="tel"
                         inputMode="numeric"
                         dir={watchedPhone ? 'ltr' : isAr ? 'rtl' : 'ltr'}
-                        required
-                        maxLength={maxPhoneDigits}
+                        maxLength={20}
                         ref={phoneField.ref}
                         name={phoneField.name}
                         onBlur={phoneField.onBlur}
@@ -1893,7 +1732,6 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                             ? selectedCountry.placeholderAr
                             : selectedCountry.placeholderEn
                         }
-                        aria-invalid={showError('phone')}
                         className={`flex-1 min-w-0 h-11 px-3.5 text-sm font-mono bg-transparent outline-none ${
                           isAr ? 'text-right placeholder:text-right' : 'text-left'
                         } ${
@@ -1981,10 +1819,7 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                                         setCountryIso(country.iso);
                                         setCountryMenuOpen(false);
                                         setCountrySearch('');
-                                        setValue('phone', '', {
-                                          shouldValidate: false,
-                                          shouldTouch: false,
-                                        });
+                                        setValue('phone', '');
                                       }}
                                       className={`w-full px-3 py-2 text-start flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                                         isCurrent
@@ -2048,14 +1883,9 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                       </AnimatePresence>
                     </div>
 
-                    {showError('phone') && (
-                      <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                        {errors.phone?.message}
-                      </p>
-                    )}
                   </div>
 
-                  {/* Optional Company & Timeline Selections */}
+                  {/* Company & Timeline Selections */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -2064,8 +1894,8 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
                         }`}
                       >
                         {isAr
-                          ? 'الشركة / العلامة التجارية (اختياري)'
-                          : 'Company / Brand (Optional)'}
+                          ? 'الشركة / العلامة التجارية'
+                          : 'Company / Brand'}
                       </label>
                       <input
                         type="text"
@@ -2124,57 +1954,28 @@ export const HomeContactSection: React.FC<HomeContactSectionProps> = ({
 
                   {/* Project Brief Textarea */}
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label
-                        className={`block text-xs font-mono uppercase tracking-wider ${
-                          isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
-                        }`}
-                      >
-                        {isAr
-                          ? 'نبذة مختصرة عن المشروع *'
-                          : 'Short Project Brief *'}
-                      </label>
-                      <span
-                        className={`text-[10.5px] font-mono ${
-                          briefWordCount >= MIN_BRIEF_WORDS
-                            ? isDark
-                              ? 'text-emerald-400'
-                              : 'text-emerald-700'
-                            : isDark
-                            ? 'text-[#a3a39d]'
-                            : 'text-[#5c574e]'
-                        }`}
-                      >
-                        {briefWordCount} / {MIN_BRIEF_WORDS}{' '}
-                        {isAr ? 'كلمات' : 'words'}
-                      </span>
-                    </div>
+                    <label
+                      className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${
+                        isDark ? 'text-[#a3a39d]' : 'text-[#5c574e]'
+                      }`}
+                    >
+                      {isAr ? 'نبذة عن المشروع' : 'Project Brief'}
+                    </label>
 
                     <textarea
                       rows={4}
-                      required
                       {...messageField}
                       placeholder={
                         isAr
-                          ? 'اكتب نبذة مختصرة لا تقل عن 5 كلمات حول المشروع أو المطلوب تنفيذه...'
-                          : 'Write a short brief (at least 5 words) about your project or scope...'
+                          ? 'اكتب أي تفاصيل أو ملاحظات حول المشروع...'
+                          : 'Write any details or notes about your project...'
                       }
-                      aria-invalid={showError('message')}
-                      className={`w-full p-4 text-sm border transition-colors outline-none resize-none ${
-                        showError('message')
-                          ? 'border-[#f05246]'
-                          : 'border-transparent focus:border-[#f05246]'
-                      } ${
+                      className={`w-full p-4 text-sm border border-transparent focus:border-[#f05246] transition-colors outline-none resize-none ${
                         isDark
                           ? 'bg-black/45 text-[#f1f1ef] placeholder:text-white/35'
                           : 'bg-[#FAF4E6] text-[#161619] placeholder:text-[#8c8476]'
                       }`}
                     />
-                    {showError('message') && (
-                      <p className="mt-1 text-[11px] font-medium text-[#f05246]">
-                        {errors.message?.message}
-                      </p>
-                    )}
                   </div>
 
                   {/* Selected Package & Data Recap Banner (sent verbatim in the email) */}
